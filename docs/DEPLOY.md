@@ -29,7 +29,7 @@
 3. افتح الخدمة → **Variables** → أضف `AUTH_SECRET` (القيمة المولّدة) وأضف مفتاح الـ AI و`GOOGLE_CLIENT_ID` عند جاهزيتهما.
 4. **Volumes → New Volume** → Mount path: **`/data`**.
 5. **Settings → Networking → Generate Domain** لتحصل على الرابط `https://…up.railway.app`.
-6. افتح `https://الرابط/api/health` — يجب أن ترى `"ok":true` وعدد الأسئلة `16241`.
+6. افتح `https://الرابط/api/health` — يجب أن ترى `"ok":true` وعدد الأسئلة `48891`.
 
 ## 3) بدائل
 ### Render
