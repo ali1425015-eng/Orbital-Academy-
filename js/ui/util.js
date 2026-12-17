@@ -92,6 +92,13 @@
   U.saveSettings = function () { try { localStorage.setItem('oa_settings', JSON.stringify(U.settings)); } catch (e) { } document.documentElement.classList.toggle('reduce-motion', !!U.settings.reduceMotion); };
   U.saveSettings();
   U.gradeName = function (g) { return OA.Concepts.gradeName(g, OA.I18N.get()); };
+  /* grade <optgroup>s by age stage: primary (4–6), preparatory (7–9), secondary (10–12) */
+  U.gradeGroups = function (sel) {
+    var s = sel == null ? '' : String(sel), ST = OA.Concepts.STAGES;
+    return [['primary', 'primaryGroup'], ['prep', 'prepGroup'], ['secondary', 'secGroup']].map(function (x) {
+      return '<optgroup label="' + OA.t(x[1]) + '">' + ST[x[0]].grades.map(function (g) { return '<option value="' + g + '"' + (s === String(g) ? ' selected' : '') + '>' + U.gradeName(g) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+  };
   U.subjectName = function (s) { return OA.Concepts.subjectName(s, OA.I18N.get()); };
   U.conceptName = function (t) { return OA.Concepts.name(t, OA.I18N.get()); };
 })(window.OA = window.OA || {});

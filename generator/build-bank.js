@@ -56,7 +56,8 @@ function push(subject, tag, raw) {
   if (!raw || !raw.m) { rejected++; return false; }
   const conceptTag = raw.tag || tag;
   const pool = subject + '|' + (raw.ui || '');
-  const key = pool + '|' + raw.q + '|' + raw.m.options.slice().sort().join('|');
+  if (raw.qtype) raw.multi = true;   // matching / true-false titles repeat by design; the items make them unique
+  const key = pool + '|' + raw.q + '|' + raw.m.options.slice().sort().join('|') + (raw.pairs ? '|' + raw.pairs.slice().sort().join('|') : '');
   const textKey = pool + '|' + raw.q;
   if (seenText.has(textKey) && seenText.has(key)) { rejected++; return false; }
   if (seenText.has(textKey) && !raw.multi && !/Choose|The (past|plural|meaning)|اختر|ما علامة|ما إعراب|أي الجمل|في أي جملة/.test(raw.q)) { rejected++; return false; }
@@ -69,6 +70,8 @@ function push(subject, tag, raw) {
     questionText: raw.q, options: raw.m.options, correctOptionIndex: raw.m.correctOptionIndex,
     conceptTag, explanation: raw.e, optionNotes: raw.m.optionNotes, lang: raw.lang || raw.ui || 'ar', ui: raw.ui || null, source: 'gen:' + subject + '.' + tag
   };
+  if (raw.qtype) q.qtype = raw.qtype;          // 'tf' (true/false) or 'match' (link 4 pairs); plain MCQ has no qtype
+  if (raw.pairs) q.pairs = raw.pairs;          // matching: the left column; options[] holds the right column in the same order
   all.push(q);
   stats[subject] = (stats[subject] || 0) + 1;
   return true;
@@ -103,6 +106,24 @@ for (const ui of ['ar', 'en']) {
   }
 }
 
+// v9 (judge's feedback): primary stage (grades 4–6) + matching / true-false questions for every stage.
+// Appended AFTER the older generators so the ids and content of every existing question stay the same.
+const primary = require('./gen-primary'), matching = require('./gen-match');
+for (const ui of ['ar', 'en']) {
+  for (const [subject, tag, fn, target, arOnly] of primary.plan.concat(matching.plan)) {
+    if (arOnly && ui === 'en') continue;
+    const want = Math.round(target * scale);
+    let made = 0, tries = 0;
+    while (made < want && tries < want * 12) {
+      tries++; let raw = null;
+      try { raw = fn(rng, ui); } catch (e) { raw = null; (crashes[ui + ':' + subject + '.' + tag] = crashes[ui + ':' + subject + '.' + tag] || { n: 0, msg: e.message }).n++; }
+      if (raw) { raw.ui = ui; if (!raw.lang) raw.lang = ui; }
+      if (push(subject, (raw && raw.tag) || tag, raw)) made++;
+    }
+  }
+}
+if (Object.keys(crashes).length) { console.error('GENERATOR CRASHES:'); Object.keys(crashes).forEach(k => console.error('  ', k, crashes[k].n + '×', crashes[k].msg)); process.exitCode = 1; }
+
 // ids
 const counters = {};
 all.forEach(q => {
@@ -116,14 +137,15 @@ fs.writeFileSync(path.join(ROOT, 'data', 'questions.json'), JSON.stringify(all))
 const bankDir = path.join(ROOT, 'data', 'bank');
 fs.mkdirSync(bankDir, { recursive: true });
 fs.readdirSync(bankDir).forEach(f => fs.unlinkSync(path.join(bankDir, f)));
-const index = { generated: new Date().toISOString().slice(0, 10), total: all.length, bySubject: {}, byGrade: {}, byConcept: {}, chunks: {} };
+const index = { generated: new Date().toISOString().slice(0, 10), total: all.length, bySubject: {}, byGrade: {}, byConcept: {}, byType: {}, chunks: {} };
 const groups = {};
 all.forEach(q => {
   const k = q.subject + '-g' + q.gradeLevel + '-' + (q.ui || 'ar');
-  (groups[k] = groups[k] || []).push([q.questionId, q.gradeLevel, q.difficulty, q.conceptTag, q.questionText, q.options, q.correctOptionIndex, q.explanation, q.optionNotes, q.lang, q.ui]);
+  (groups[k] = groups[k] || []).push([q.questionId, q.gradeLevel, q.difficulty, q.conceptTag, q.questionText, q.options, q.correctOptionIndex, q.explanation, q.optionNotes, q.lang, q.ui].concat(q.qtype ? [q.qtype, q.pairs || null] : []));
   index.bySubject[q.subject] = (index.bySubject[q.subject] || 0) + 1;
   index.byGrade[q.gradeLevel] = (index.byGrade[q.gradeLevel] || 0) + 1;
   index.byConcept[q.conceptTag] = (index.byConcept[q.conceptTag] || 0) + 1;
+  index.byType[q.qtype || 'mcq'] = (index.byType[q.qtype || 'mcq'] || 0) + 1;
 });
 Object.keys(groups).forEach(k => {
   index.chunks[k] = groups[k].length;
@@ -136,3 +158,4 @@ console.log('Question bank built: ' + all.length + ' questions (' + (bytes / 1e6
 console.log('  by subject:', JSON.stringify(index.bySubject));
 console.log('  by grade:  ', JSON.stringify(index.byGrade));
 console.log('  concepts:  ', Object.keys(index.byConcept).length);
+console.log('  by type:   ', JSON.stringify(index.byType));

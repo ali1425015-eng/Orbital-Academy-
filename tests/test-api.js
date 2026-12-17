@@ -172,6 +172,68 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     r = await call('PATCH', '/api/me', { classCode: code }, tok); assert.strictEqual(r.body.user.classCode, code); ok('student joined class');
     r = await call('GET', '/api/classes/' + code, null, tt); assert.strictEqual(r.body.students.length, 1); ok('teacher dashboard: ' + r.body.students.length + ' student, ' + r.body.concepts.length + ' concepts');
     r = await call('GET', '/api/classes/' + code + '/answers.csv', null, tt); assert.ok(r.body.includes('username') && r.body.includes('nour_7')); ok('class CSV export');
+
+    // ---------------- v9: judge's feedback ----------------
+    // primary stage (grade 5): own grade only, stage reported to the client
+    r = await call('POST', '/api/auth/signup', { username: 'kid_5', password: 'secret12', gradeLevel: 5 }); assert.strictEqual(r.status, 200); assert.strictEqual(r.body.user.stage, 'primary'); const kt = r.body.token;
+    r = await call('POST', '/api/missions', { subject: 'science', mode: 'count', target: 20 }, kt); const km = r.body.mission; assert.strictEqual(km.stage, 'primary'); assert.strictEqual(km.cpEvery, 4);
+    let matchSeen = 0, tfSeen = 0;
+    for (let i = 0; i < 12; i++) {
+      r = await call('POST', '/api/missions/' + km.missionId + '/next', { lang: 'ar' }, kt); const q = r.body.question; assert.strictEqual(q.gradeLevel, 5);
+      const row = db.prepare('SELECT options, pairs, correctOptionIndex FROM questions WHERE questionId = ?').get(q.questionId);
+      let sel;
+      if (q.qtype === 'match') {
+        matchSeen++; assert.deepStrictEqual(q.pairs, JSON.parse(row.pairs)); assert.deepStrictEqual(q.options.slice().sort(), JSON.parse(row.options).slice().sort());
+        sel = [0, 1, 2, 3];
+      } else { if (q.qtype === 'tf') { tfSeen++; assert.strictEqual(q.options.length, 2); } sel = row.correctOptionIndex; }
+      await sleep(5);
+      r = await call('POST', '/api/missions/' + km.missionId + '/answer', { questionId: q.questionId, selected: sel, ms: 9000 }, kt); assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+      if (q.qtype === 'match') {
+        const opts = JSON.parse(row.options); assert.strictEqual(r.body.matched, sel.filter((x, j) => x === r.body.matchKey[j]).length); assert.strictEqual(r.body.correct, r.body.matched === 4);
+        r.body.matchKey.forEach((d, j) => assert.strictEqual(q.options[d], opts[j]));   // the key points at the right item for every left item
+      } else assert.strictEqual(r.body.correct, true);
+    }
+    ok('primary (grade 5) science: 12 questions from grade 5 only, ' + matchSeen + ' matching / ' + tfSeen + ' true-false, matching key verified against the bank');
+    // checkpoints
+    r = await call('POST', '/api/missions/' + km.missionId + '/checkpoint', { index: 2 }, kt); assert.strictEqual(r.status, 409); ok('cannot skip a checkpoint');
+    r = await call('POST', '/api/missions/' + km.missionId + '/checkpoint', { index: 1 }, kt); assert.strictEqual(r.status, 200); assert.strictEqual(r.body.journey, 1); assert.ok(r.body.badges.includes('moonwalker'));
+    r = await call('POST', '/api/missions/' + km.missionId + '/checkpoint', { index: 2 }, kt); assert.strictEqual(r.status, 200);
+    r = await call('POST', '/api/missions/' + km.missionId + '/checkpoint', { index: 3 }, kt); assert.strictEqual(r.status, 200);
+    r = await call('POST', '/api/missions/' + km.missionId + '/checkpoint', { index: 4 }, kt); assert.strictEqual(r.status, 409); assert.strictEqual(r.body.error, 'checkpoint_too_early');
+    ok('checkpoints: reached 1→3 after 12 answers (every 4), the 4th is refused until more questions are answered');
+    r = await call('POST', '/api/missions/' + km.missionId + '/breakdown', {}, kt); assert.strictEqual(r.body.allowed, true); assert.strictEqual(r.body.checkpoint, 3); assert.strictEqual(r.body.limit, 3);
+    ok('ship breakdown → sent back to the last checkpoint (3 returns allowed in primary)');
+    r = await call('POST', '/api/missions/' + km.missionId + '/end', { survived: false }, kt); assert.strictEqual(r.body.summary.checkpoint, 3);
+    r = await call('GET', '/api/me', null, kt); assert.strictEqual(r.body.user.journey.science, 3);
+    r = await call('POST', '/api/missions', { subject: 'science', startCp: 9 }, kt); assert.strictEqual(r.body.mission.startCp, 3);
+    r = await call('POST', '/api/missions', { subject: 'math', startCp: 2 }, kt); assert.strictEqual(r.body.mission.startCp, 0);
+    ok('journey saved per subject; a new mission can start from a reached checkpoint, never beyond it');
+
+    // school mode: Space Trip Day exam
+    r = await call('POST', '/api/exams', { title: 'Monthly math trip', classCode: code, subject: 'math', grade: 10, count: 6, minutes: 10, lang: 'ar' }, tt); assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+    const ex = r.body.exam; assert.strictEqual(ex.count, 6); assert.strictEqual(ex.durationSec, 600);
+    r = await call('POST', '/api/exams', { subject: 'math', grade: 10, count: 6 }, tok); assert.strictEqual(r.status, 403); ok('teacher created a Space Trip exam (6 questions, 10 min); students cannot');
+    r = await call('GET', '/api/exams', null, tok); assert.strictEqual(r.body.exams.length, 1); assert.strictEqual(r.body.exams[0].code, ex.code);
+    r = await call('GET', '/api/exams', null, kt); assert.strictEqual(r.body.exams.length, 0); ok('the class sees its open trip; a student outside the class does not');
+    r = await call('POST', '/api/missions', { examCode: ex.code }, kt); assert.strictEqual(r.status, 403);
+    r = await call('POST', '/api/missions', { examCode: ex.code }, tok); assert.strictEqual(r.status, 200); const xm = r.body.mission; assert.strictEqual(xm.examCode, ex.code); assert.strictEqual(xm.target, 6);
+    r = await call('POST', '/api/missions', { examCode: ex.code }, tok); assert.strictEqual(r.status, 409); assert.strictEqual(r.body.error, 'exam_already_taken'); ok('one attempt per student; other classes are refused');
+    const frozen = JSON.parse(db.prepare('SELECT state FROM exams WHERE code = ?').get(ex.code).state).questionIds, served = [];
+    for (let i = 0; i < 6; i++) {
+      r = await call('POST', '/api/missions/' + xm.missionId + '/next', { lang: 'ar' }, tok); const q = r.body.question; served.push(q.questionId); assert.strictEqual(r.body.exam, true);
+      if (i === 0) { const a = await call('POST', '/api/tutor/ask', { questionId: q.questionId, message: 'help', missionId: xm.missionId }, tok); assert.strictEqual(a.status, 403); }
+      if (i === 0 && !q.qtype) { const f = await call('POST', '/api/missions/' + xm.missionId + '/fifty', { questionId: q.questionId }, tok); assert.strictEqual(f.status, 409); }
+      r = await call('POST', '/api/missions/' + xm.missionId + '/answer', { questionId: q.questionId, selected: q.qtype === 'match' ? [0, 1, 2, 3] : 0, ms: 8000 }, tok);
+      assert.strictEqual(r.status, 200); assert.strictEqual(r.body.correctOptionIndex, null); assert.strictEqual(r.body.explanation, null);
+    }
+    assert.deepStrictEqual(served.slice().sort(), frozen.slice().sort());
+    ok('the exam serves exactly the frozen question set; no tutor, no 50/50 and no answer key during the exam');
+    r = await call('POST', '/api/missions/' + xm.missionId + '/end', { survived: true }, tok); assert.strictEqual(r.body.review.length, 6); assert.ok(r.body.review.every(x => x.correctOptionIndex != null && x.explanation)); assert.ok(r.body.badges.includes('trip_day'));
+    ok('after the exam the student gets a full review (key + solution for every question)');
+    r = await call('GET', '/api/exams/' + ex.code, null, tt); assert.strictEqual(r.body.results.length, 1); assert.strictEqual(r.body.results[0].username, 'nour_7'); assert.strictEqual(r.body.questions.length, 6);
+    r = await call('GET', '/api/exams/' + ex.code + '/results.csv', null, tt); assert.ok(r.body.includes('scorePct') && r.body.includes('nour_7'));
+    r = await call('POST', '/api/exams/' + ex.code + '/close', null, tt); r = await call('GET', '/api/exams', null, tok); assert.strictEqual(r.body.exams.length, 0);
+    ok('teacher results: scores, per-question success rate, CSV export, and closing the trip');
     console.log('\nAll ' + pass + ' API checks passed ✔');
   } catch (e) { console.error('FAILED after ' + pass + ' checks:', e); process.exitCode = 1; }
   finally { server.close(); try { mock.close(); gmock.close(); } catch (e) {} db.close(); fs.rmSync(tmp, { recursive: true, force: true }); }

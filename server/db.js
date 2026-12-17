@@ -41,10 +41,18 @@ function open() {
     CREATE INDEX IF NOT EXISTS idx_a_uid ON answers(uid, ts);
     CREATE TABLE IF NOT EXISTS tutor_cache (k TEXT PRIMARY KEY, text TEXT NOT NULL, provider TEXT, createdAt INTEGER);
     CREATE TABLE IF NOT EXISTS classes (code TEXT PRIMARY KEY, name TEXT, teacherUid TEXT NOT NULL, createdAt INTEGER);
+    CREATE TABLE IF NOT EXISTS exams (code TEXT PRIMARY KEY, teacherUid TEXT NOT NULL, classCode TEXT, state TEXT NOT NULL, createdAt INTEGER, closed INTEGER NOT NULL DEFAULT 0);
+    CREATE INDEX IF NOT EXISTS idx_exams_class ON exams(classCode);
   `);
   // migration for databases created by older versions (e.g. the live Railway volume): add the "ui" column
   const cols = db.prepare('PRAGMA table_info(questions)').all().map(c => c.name);
   if (!cols.includes('ui')) db.exec('ALTER TABLE questions ADD COLUMN ui TEXT');
+  // v9: matching / true-false questions, school exams
+  if (!cols.includes('qtype')) db.exec('ALTER TABLE questions ADD COLUMN qtype TEXT');
+  if (!cols.includes('pairs')) db.exec('ALTER TABLE questions ADD COLUMN pairs TEXT');
+  const mcols = db.prepare('PRAGMA table_info(missions)').all().map(c => c.name);
+  if (!mcols.includes('examCode')) db.exec('ALTER TABLE missions ADD COLUMN examCode TEXT');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_m_exam ON missions(examCode, uid)');
   db.exec('CREATE INDEX IF NOT EXISTS idx_q_pool ON questions(subject, gradeLevel, ui)');
   return db;
 }
@@ -60,17 +68,17 @@ function seedQuestions(db, file) {
   const count = db.prepare('SELECT COUNT(*) AS n FROM questions').get().n;
   if (row && row.v === sig && count > 0) return { seeded: false, count };
   const bank = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const up = db.prepare(`INSERT INTO questions (questionId, gradeLevel, subject, difficulty, difficultyLabel, questionText, options, correctOptionIndex, conceptTag, explanation, optionNotes, lang, ui, source, active)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)
+  const up = db.prepare(`INSERT INTO questions (questionId, gradeLevel, subject, difficulty, difficultyLabel, questionText, options, correctOptionIndex, conceptTag, explanation, optionNotes, lang, ui, source, qtype, pairs, active)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)
     ON CONFLICT(questionId) DO UPDATE SET gradeLevel=excluded.gradeLevel, subject=excluded.subject, difficulty=excluded.difficulty, difficultyLabel=excluded.difficultyLabel,
       questionText=excluded.questionText, options=excluded.options, correctOptionIndex=excluded.correctOptionIndex, conceptTag=excluded.conceptTag,
-      explanation=excluded.explanation, optionNotes=excluded.optionNotes, lang=excluded.lang, ui=excluded.ui, source=excluded.source, active=1,
+      explanation=excluded.explanation, optionNotes=excluded.optionNotes, lang=excluded.lang, ui=excluded.ui, source=excluded.source, qtype=excluded.qtype, pairs=excluded.pairs, active=1,
       rating=CASE WHEN questions.questionText = excluded.questionText THEN questions.rating ELSE NULL END,
       ratingN=CASE WHEN questions.questionText = excluded.questionText THEN questions.ratingN ELSE 0 END`);
   db.exec('BEGIN');
   try {
     db.exec('UPDATE questions SET active = 0');
-    for (const q of bank) up.run(q.questionId, q.gradeLevel, q.subject, q.difficulty, q.difficultyLabel, q.questionText, JSON.stringify(q.options), q.correctOptionIndex, q.conceptTag, q.explanation, JSON.stringify(q.optionNotes), q.lang, q.ui || null, q.source);
+    for (const q of bank) up.run(q.questionId, q.gradeLevel, q.subject, q.difficulty, q.difficultyLabel, q.questionText, JSON.stringify(q.options), q.correctOptionIndex, q.conceptTag, q.explanation, JSON.stringify(q.optionNotes), q.lang, q.ui || null, q.source, q.qtype || null, q.pairs ? JSON.stringify(q.pairs) : null);
     db.prepare('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').run('bank_sig', sig);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -79,7 +87,9 @@ function seedQuestions(db, file) {
 
 function rowToQuestion(r) {
   if (!r) return null;
-  return Object.assign({}, r, { options: JSON.parse(r.options), optionNotes: r.optionNotes ? JSON.parse(r.optionNotes) : [] });
+  const q = Object.assign({}, r, { options: JSON.parse(r.options), optionNotes: r.optionNotes ? JSON.parse(r.optionNotes) : [], pairs: r.pairs ? JSON.parse(r.pairs) : null });
+  if (!q.qtype) delete q.qtype; if (!q.pairs) delete q.pairs;
+  return q;
 }
 
 module.exports = { open, seedQuestions, rowToQuestion, DATA_DIR, DB_FILE };

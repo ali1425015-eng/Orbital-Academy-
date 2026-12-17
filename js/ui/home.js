@@ -1,7 +1,8 @@
 /* Home: banner, mission setup (subject ONCE + length by time or by number of questions), daily goal, focus, badges, top of grade. */
 (function (OA) {
   var U = OA.U, C = OA.Concepts, S = OA.Service, t = function (k, v) { return OA.t(k, v); };
-  var sel = { subject: null };
+  var sel = { subject: null, startCp: null };
+  var J = OA.Journey;
 
   function subjectAvg(prog) {
     var m = {}, out = {};
@@ -32,10 +33,13 @@
           '<div class="step-t" style="margin-top:20px"><i>2</i>' + t('step2') + '</div>' +
           '<div class="len-row"><div class="seg" id="mode"><button data-v="time" class="' + (st.mode !== 'count' ? 'on' : '') + '">' + U.icon('clock', 16) + ' ' + t('byTime') + '</button><button data-v="count" class="' + (st.mode === 'count' ? 'on' : '') + '">' + U.icon('list', 16) + ' ' + t('byCount') + '</button></div>' +
             '<div class="opt-chips" id="lens"></div></div>' +
+          '<div class="step-t" style="margin-top:20px"><i>3</i>' + t('journeyTitle') + '</div><div id="jmap"></div>' +
           '<div class="launch"><p class="small mut" style="max-width:420px">' + (learning ? t('missionNoteL', { lang: l === 'en' ? 'English' : 'العربية' }) : t('missionNote', { grade: U.esc(U.gradeName(u.gradeLevel)) })) + '</p>' +
             '<button class="btn primary lg" id="launch">' + U.icon('play', 18) + t('startMission') + '</button></div>' +
         '</div></section>' +
         '<aside class="stack-lg">' +
+          (u.role === 'student' && !learning ? '<section class="card tripcard"><div class="card-h"><h3>' + t('tripTitle') + '</h3></div><div class="card-b"><p class="small mut">' + t('tripSub') + '</p>' +
+            '<div id="trips" style="margin-top:10px"></div><form class="row" id="trip-form" style="margin-top:10px"><input class="input" id="trip-code" maxlength="8" placeholder="' + t('tripCodePh') + '" style="text-transform:uppercase"><button class="btn soft">' + t('joinTrip') + '</button></form></div></section>' : '') +
           '<section class="card"><div class="card-b"><div class="kpi">' + U.ring(Math.min(1, done / 20), '#6A4CFF', 64, done) + '<div><div style="font-weight:800">' + t('dailyGoal') + '</div><div class="mut small">' + t('dailyOf', { a: done, b: 20 }) + '</div>' +
             '<div class="chip ' + (prog && prog.reviewsDue ? 'amber' : 'green') + '" style="margin-top:6px">' + (prog && prog.reviewsDue ? t('reviewsDue', { n: prog.reviewsDue }) : t('noReviews')) + '</div></div></div></div></section>' +
           '<section class="card"><div class="card-b"><div class="kpi">' + U.ring(prog ? prog.focusAvg : null, '#12B76A', 64) + '<div><div style="font-weight:800">' + t('focusScore') + '</div><div class="mut small">' + t('focusHint') + '</div></div></div></div></section>' +
@@ -55,12 +59,41 @@
       U.$$('button', box).forEach(function (b) { b.onclick = function () { if (count) U.settings.count = +b.dataset.v; else U.settings.length = +b.dataset.v; U.saveSettings(); lens(); }; });
     }
     lens();
+    /* journey map: the checkpoints reached in this subject; the student can launch from any of them */
+    function jmap() {
+      var box = U.$('#jmap'); if (!box) return;
+      var best = (u.journey || {})[sel.subject] || 0, ST = OA.Concepts.STAGES[u.stage || OA.Concepts.stageOf(u.gradeLevel)] || {};
+      if (sel.startCp == null || sel.startCp > best) sel.startCp = best;
+      box.innerHTML = '<div class="jmap">' + J.STOPS.map(function (s, i) {
+        var ok = i <= best;
+        return '<button class="jstop' + (ok ? ' ok' : '') + (i === sel.startCp ? ' on' : '') + '" data-j="' + i + '"' + (ok ? '' : ' disabled') + ' style="--c:' + s.color + '" title="' + U.esc((l === 'en' ? s.en : s.ar) + ' — ' + (ok ? t('reached') : t('locked'))) + '"><i>' + (ok ? s.icon : '🔒') + '</i><span>' + U.esc(l === 'en' ? s.en : s.ar) + '</span></button>';
+      }).join('') + '</div><p class="tiny mut" style="margin-top:6px">' + t('journeyHint', { n: ST.cpEvery || 5 }) + ' <b>' + t('startFrom', { p: U.esc(J.name(sel.startCp, l)) }) + '</b> · ' + U.esc(t('yourShip', { s: l === 'en' ? ST.shipEn : ST.shipAr })) + '</p>';
+      U.$$('.jstop.ok', box).forEach(function (b) { b.onclick = function () { OA.Sound.click(); sel.startCp = +b.dataset.j; jmap(); }; });
+    }
+    jmap();
+    /* school Space Trip Day */
+    function trips() {
+      var box = U.$('#trips'); if (!box) return;
+      OA.api.exams().then(function (list) {
+        box.innerHTML = list.length ? '<div class="small" style="font-weight:700;margin-bottom:6px">' + t('tripsOpen') + '</div>' + list.map(function (e) {
+          return '<div class="triprow"><span class="grow"><b>' + U.esc(e.title) + '</b><span class="tiny mut">' + U.esc(U.subjectName(e.subject)) + ' · ' + t('tripInfo', { n: e.count, m: Math.round(e.durationSec / 60) }) + '</span></span><button class="btn sm primary" data-code="' + e.code + '">' + t('startTrip') + '</button></div>';
+        }).join('') : '<p class="tiny mut">' + t('noTrips') + '</p>';
+        U.$$('[data-code]', box).forEach(function (b) { b.onclick = function () { var e = list.filter(function (x) { return x.code === b.dataset.code; })[0]; startTrip(e.code, e); }; });
+      }).catch(function () { box.innerHTML = ''; });
+    }
+    function startTrip(code, e) {
+      var msg = e ? t('confirmTrip', { t: e.title, n: e.count, m: Math.round(e.durationSec / 60) }) : t('confirmTrip', { t: code, n: '…', m: '…' });
+      if (!confirm(msg.replace(/<[^>]+>/g, ''))) return;
+      OA.Mission.start(e ? e.subject : null, { examCode: code });
+    }
+    trips();
+    if (U.$('#trip-form')) U.$('#trip-form').onsubmit = function (ev) { ev.preventDefault(); var c = U.$('#trip-code').value.trim().toUpperCase(); if (c) startTrip(c, null); };
     U.$$('#mode button').forEach(function (b) { b.onclick = function () { U.settings.mode = b.dataset.v; U.saveSettings(); U.$$('#mode button').forEach(function (x) { x.classList.toggle('on', x === b); }); lens(); }; });
-    U.$$('#subjs .subj-card').forEach(function (b) { b.onclick = function () { OA.Sound.click(); sel.subject = b.dataset.s; U.$$('#subjs .subj-card').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    U.$$('#subjs .subj-card').forEach(function (b) { b.onclick = function () { OA.Sound.click(); sel.subject = b.dataset.s; U.$$('#subjs .subj-card').forEach(function (x) { x.classList.toggle('on', x === b); }); sel.startCp = null; jmap(); }; });
     U.$('#launch').onclick = function () {
       if (!sel.subject) return U.toast(t('pickSubject'), 'bad');
       var count = U.settings.mode === 'count';
-      OA.Mission.start(sel.subject, count ? { mode: 'count', target: U.settings.count } : { mode: 'time', durationSec: U.settings.length });
+      OA.Mission.start(sel.subject, count ? { mode: 'count', target: U.settings.count, startCp: sel.startCp } : { mode: 'time', durationSec: U.settings.length, startCp: sel.startCp });
     };
     U.$('#seeall').onclick = function () { OA.Shell.go('board'); };
     OA.api.board('grade').then(function (r) {
@@ -77,5 +110,5 @@
       if (U.$('#launch')) { if (changed) OA.Shell.refreshTop(); else render(el, p.user, p); }
     }).catch(function (e) { if (e && e.code === 'unauthorized') OA.Login.show(); });
   };
-  OA.Home = { setSubject: function (s) { sel.subject = s; } };
+  OA.Home = { setSubject: function (s) { sel.subject = s; sel.startCp = null; } };
 })(window.OA = window.OA || {});

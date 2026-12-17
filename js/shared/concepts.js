@@ -16,7 +16,7 @@
     arabic:  { track: 'curriculum', ar: 'النحو العربي', en: 'Arabic Grammar', icon: '📜', system: 'oxygen', systemAr: 'إعادة تدوير الأكسجين' }
   };
 
-  var GRADE_AR = { 0: 'تعلّم حر (خارج المنهج)', 7: 'الصف الأول الإعدادي', 8: 'الصف الثاني الإعدادي', 9: 'الصف الثالث الإعدادي', 10: 'الصف الأول الثانوي', 11: 'الصف الثاني الثانوي', 12: 'الصف الثالث الثانوي' };
+  var GRADE_AR = { 0: 'تعلّم حر (خارج المنهج)', 4: 'الصف الرابع الابتدائي', 5: 'الصف الخامس الابتدائي', 6: 'الصف السادس الابتدائي', 7: 'الصف الأول الإعدادي', 8: 'الصف الثاني الإعدادي', 9: 'الصف الثالث الإعدادي', 10: 'الصف الأول الثانوي', 11: 'الصف الثاني الثانوي', 12: 'الصف الثالث الثانوي' };
   var C = {};
   function add(tag, subject, g0, g1, ar, lesson) { C[tag] = { tag: tag, subject: subject, grades: [g0, g1], ar: ar, lesson: lesson }; }
 
@@ -108,6 +108,44 @@
   add('istithna', 'arabic', 11, 12, 'الاستثناء', 'المستثنى بـ(إلا) بعد كلام تام مثبت منصوب وجوباً. وإذا كان الكلام ناقصاً منفياً أُعرب حسب موقعه (فاعل مرفوع، مفعول به منصوب، مجرور بحرف الجر). والمستثنى بعد (غير) مضاف إليه مجرور.');
   add('nida', 'arabic', 11, 12, 'النداء', 'المنادى المفرد العلم أو النكرة المقصودة يُبنى على الضم (يا محمدُ). والمنادى المضاف منصوب (يا طالبَ العلمِ).');
   add('mamnu3', 'arabic', 11, 12, 'الممنوع من الصرف', 'الممنوع من الصرف (مثل أحمد، فاطمة، مساجد، صحراء) لا يُنوَّن، ويُجر بالفتحة نيابة عن الكسرة، إلا إذا دخلت عليه (ال) أو أُضيف فيُجر بالكسرة.');
+
+
+  // ---------- Primary stage (grades 4–6) — added after the local-exhibition feedback ----------
+  function addP(tag, subject, g0, g1, ar, en, lesson, lessonEn) { C[tag] = { tag: tag, subject: subject, grades: [g0, g1], ar: ar, en: en, lesson: lesson, lessonEn: lessonEn, stage: tag.indexOf('p_') === 0 ? 'primary' : null }; }
+  addP('p_add_sub', 'math', 4, 4, 'الجمع والطرح', 'Addition & subtraction', 'نرتب الأرقام تحت بعضها (آحاد تحت آحاد وعشرات تحت عشرات) ونبدأ من الآحاد، ونتذكر الحمل والاستلاف.', 'Line the digits up (ones under ones, tens under tens), start from the ones and remember to carry or borrow.');
+  addP('p_mul', 'math', 4, 5, 'الضرب', 'Multiplication', 'الضرب جمع متكرر: 4 × 3 = 3 + 3 + 3 + 3 = 12. احفظ جدول الضرب جيداً.', 'Multiplication is repeated addition: 4 × 3 = 3 + 3 + 3 + 3 = 12. Learn your times tables.');
+  addP('p_div', 'math', 4, 5, 'القسمة', 'Division', 'القسمة توزيع بالتساوي: 12 ÷ 3 = 4 لأن 4 × 3 = 12. تحقق دائماً بالضرب.', 'Division is sharing equally: 12 ÷ 3 = 4 because 4 × 3 = 12. Always check with multiplication.');
+  addP('p_place_value', 'math', 4, 4, 'القيمة المكانية', 'Place value', 'قيمة الرقم تعتمد على منزلته: في العدد 3,482 الرقم 4 قيمته 400 لأنه في منزلة المئات.', 'A digit\'s value depends on its place: in 3,482 the 4 is worth 400 because it is in the hundreds place.');
+  addP('p_fractions', 'math', 5, 6, 'الكسور', 'Fractions', 'الكسر جزء من كل: البسط عدد الأجزاء المأخوذة والمقام عدد الأجزاء الكلية. لجمع كسرين لهما نفس المقام نجمع البسطين فقط.', 'A fraction is part of a whole: the numerator counts the parts taken, the denominator the total parts. With equal denominators, add only the numerators.');
+  addP('p_decimals', 'math', 5, 6, 'الأعداد العشرية', 'Decimals', 'نرتب العلامة العشرية تحت بعضها عند الجمع والطرح. 0.5 = 5/10 = نصف.', 'Line up the decimal points when adding or subtracting. 0.5 = 5/10 = one half.');
+  addP('p_geometry', 'math', 5, 6, 'المحيط والمساحة', 'Perimeter & area', 'محيط المستطيل = 2 × (الطول + العرض)، ومساحته = الطول × العرض. المربع: المحيط = 4 × الضلع، والمساحة = الضلع × الضلع.', 'Rectangle: perimeter = 2 × (length + width), area = length × width. Square: perimeter = 4 × side, area = side × side.');
+  addP('p_time', 'math', 4, 5, 'الزمن', 'Time', 'الساعة = 60 دقيقة، والدقيقة = 60 ثانية، واليوم = 24 ساعة.', '1 hour = 60 minutes, 1 minute = 60 seconds, 1 day = 24 hours.');
+  addP('p_order_ops', 'math', 6, 6, 'ترتيب العمليات', 'Order of operations', 'الأقواس أولاً، ثم الضرب والقسمة من اليسار لليمين، ثم الجمع والطرح.', 'Brackets first, then multiplication and division left to right, then addition and subtraction.');
+  addP('p_factors', 'math', 6, 6, 'العوامل والمضاعفات', 'Factors & multiples', 'المضاعف المشترك الأصغر هو أصغر عدد يقبل القسمة على العددين، والعامل المشترك الأكبر هو أكبر عدد يقسم العددين.', 'The LCM is the smallest number both numbers divide into; the GCF is the largest number that divides both.');
+  addP('p_living', 'science', 4, 4, 'الكائنات الحية', 'Living things', 'الكائن الحي يتنفس ويتغذى وينمو ويتكاثر. الحيوانات تُصنّف: ثدييات، طيور، زواحف، أسماك، برمائيات، حشرات.', 'Living things breathe, feed, grow and reproduce. Animals are grouped as mammals, birds, reptiles, fish, amphibians and insects.');
+  addP('p_plants', 'science', 4, 5, 'النبات', 'Plants', 'الجذر يمتص الماء، والساق تنقله، والورقة تصنع الغذاء بضوء الشمس، والزهرة تكوّن البذور.', 'Roots take in water, the stem carries it, leaves make food using sunlight and flowers make seeds.');
+  addP('p_matter', 'science', 4, 5, 'حالات المادة', 'States of matter', 'المادة صلبة أو سائلة أو غازية. التسخين يحول الصلب لسائل (انصهار) والسائل لغاز (تبخر)، والتبريد يعكس ذلك.', 'Matter is solid, liquid or gas. Heating melts solids and evaporates liquids; cooling does the opposite (freezing, condensation).');
+  addP('p_body', 'science', 5, 5, 'جسم الإنسان', 'Human body', 'القلب يضخ الدم، والرئتان للتنفس، والمعدة لهضم الطعام، والمخ يتحكم في الجسم. الحواس خمس.', 'The heart pumps blood, the lungs breathe, the stomach digests food and the brain controls the body. We have five senses.');
+  addP('p_solar', 'science', 5, 6, 'المجموعة الشمسية', 'The Solar System', 'الشمس نجم، وحولها 8 كواكب بالترتيب: عطارد، الزهرة، الأرض، المريخ، المشتري، زحل، أورانوس، نبتون.', 'The Sun is a star with 8 planets in order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.');
+  addP('p_earth_moon', 'science', 5, 6, 'الأرض والقمر', 'Earth & Moon', 'دوران الأرض حول نفسها يسبب الليل والنهار (24 ساعة)، ودورانها حول الشمس يستغرق سنة. القمر يدور حول الأرض في نحو شهر.', 'Earth spinning causes day and night (24 hours); one trip around the Sun takes a year. The Moon orbits Earth in about a month.');
+  addP('p_energy', 'science', 6, 6, 'الطاقة', 'Energy', 'الطاقة لها صور: حرارية، ضوئية، كهربية، حركية. مصادر متجددة: الشمس والرياح والماء.', 'Energy comes as heat, light, electricity and motion. Renewable sources: sun, wind and water.');
+  addP('p_food_chain', 'science', 6, 6, 'السلسلة الغذائية', 'Food chains', 'السلسلة تبدأ بالنبات (منتج) ثم آكل العشب ثم آكل اللحم. الطاقة تنتقل من الشمس للنبات ثم للحيوان.', 'A food chain starts with a plant (producer), then a plant-eater, then a meat-eater. Energy flows from the Sun to plants to animals.');
+  addP('p_en_words', 'english', 4, 5, 'Words & pictures', 'Words & pictures', 'اربط الكلمة بالصورة وانطقها بصوت عالٍ: cat 🐱 ، sun ☀️ ، apple 🍎.', 'Match each word to its picture and say it aloud: cat 🐱, sun ☀️, apple 🍎.');
+  addP('p_en_a_an', 'english', 4, 4, 'a / an', 'a / an', 'نستخدم an قبل الكلمة التي تبدأ بصوت متحرك (a, e, i, o, u) و a قبل غيرها.', 'Use "an" before a vowel sound (a, e, i, o, u) and "a" before other sounds.');
+  addP('p_en_be', 'english', 4, 5, 'am / is / are', 'am / is / are', 'I → am ، he / she / it / اسم مفرد → is ، you / we / they / اسم جمع → are.', 'I → am; he / she / it / one thing → is; you / we / they / many things → are.');
+  addP('p_en_there', 'english', 5, 6, 'there is / there are', 'there is / there are', 'there is + مفرد ، there are + جمع.', 'there is + one thing; there are + many things.');
+  addP('p_en_prep', 'english', 5, 6, 'in / on / under', 'in / on / under', 'in = داخل ، on = فوق (ملامس) ، under = تحت.', 'in = inside, on = on top of, under = below.');
+  addP('p_ar_number', 'arabic', 4, 5, 'المفرد والمثنى والجمع', 'Singular, dual & plural', 'المثنى = المفرد + ان (أو ين)، وجمع المذكر = + ون (أو ين)، وجمع المؤنث = + ات.', 'Dual = singular + ـان; masculine plural + ـون; feminine plural + ـات.');
+  addP('p_ar_opposites', 'arabic', 4, 4, 'الأضداد', 'Opposites', 'الضد كلمة معناها عكس الكلمة: كبير ≠ صغير ، طويل ≠ قصير.', 'An opposite has the reverse meaning: big ≠ small, tall ≠ short.');
+  addP('p_ar_word_type', 'arabic', 4, 5, 'أقسام الكلام', 'Parts of speech', 'الكلمة اسم (قلم، محمد) أو فعل (كتب، يلعب) أو حرف (في، من، على).', 'A word is a noun, a verb or a particle.');
+  addP('p_ar_ishara', 'arabic', 5, 6, 'أسماء الإشارة', 'Demonstratives', 'هذا للمفرد المذكر، هذه للمفردة المؤنثة، هذان/هاتان للمثنى، هؤلاء للجمع.', 'هذا masc. singular, هذه fem. singular, هذان/هاتان dual, هؤلاء plural.');
+  addP('p_ar_damir', 'arabic', 5, 6, 'الضمائر', 'Pronouns', 'أنا للمتكلم، أنتَ وأنتِ للمخاطب، هو وهي للغائب، نحن للمتكلمين.', 'أنا = I, أنتَ/أنتِ = you, هو/هي = he/she, نحن = we.');
+  addP('p_ar_mubtada', 'arabic', 6, 6, 'المبتدأ والخبر', 'Subject & predicate', 'الجملة الاسمية تتكون من مبتدأ وخبر، وكلاهما مرفوع: الفضاءُ واسعٌ.', 'A nominal sentence = subject + predicate, both in the nominative: الفضاءُ واسعٌ.');
+
+  // ---------- new question families (matching, true/false) for grades 7–12 ----------
+  addP('sci_units', 'science', 7, 12, 'الكميات الفيزيائية ووحداتها', 'Physical quantities & units', 'لكل كمية فيزيائية وحدة: القوة بالنيوتن، الطاقة بالجول، القدرة بالوات، الضغط بالباسكال، التيار بالأمبير.', 'Every quantity has a unit: force in newtons, energy in joules, power in watts, pressure in pascals, current in amperes.');
+  addP('sci_laws', 'science', 9, 12, 'القوانين الفيزيائية', 'Physics laws', 'احفظ القانون مع معنى كل رمز: F = m a ، V = I R ، KE = ½ m v² ، p = m v.', 'Learn each law with the meaning of every symbol: F = m a, V = I R, KE = ½ m v², p = m v.');
+  addP('ar_tools', 'arabic', 8, 10, 'الأدوات وعملها', 'Grammar particles & their effect', 'كان ترفع الاسم وتنصب الخبر، إنّ تنصب الاسم وترفع الخبر، لم تجزم المضارع، لن تنصب المضارع.', 'كان: subject nominative, predicate accusative; إنّ: the reverse; لم makes the verb jussive; لن makes it subjunctive.');
 
   // ---------- Learning track (outside the school curriculum, Arabic + English) ----------
   function addL(tag, subject, ar, en, lesson, lessonEn) { C[tag] = { tag: tag, subject: subject, grades: [0, 0], ar: ar, en: en, lesson: lesson, lessonEn: lessonEn }; }
@@ -236,10 +274,20 @@
   Object.keys(LESSON_EN).forEach(function (t) { if (C[t]) C[t].lessonEn = LESSON_EN[t]; });
   function lesson(tag, lang) { var c = C[tag]; return c ? (lang === 'en' ? (c.lessonEn || c.lesson) : c.lesson) : ''; }
   function subjectName(s, lang) { var x = SUBJECTS[s]; return x ? x[lang === 'en' ? 'en' : 'ar'] : s; }
-  var gradeEn = { 0: 'Learning (outside the curriculum)', 7: 'Grade 7 (Prep 1)', 8: 'Grade 8 (Prep 2)', 9: 'Grade 9 (Prep 3)', 10: 'Grade 10 (Sec 1)', 11: 'Grade 11 (Sec 2)', 12: 'Grade 12 (Sec 3)' };
+  var gradeEn = { 0: 'Learning (outside the curriculum)', 4: 'Grade 4 (Primary 4)', 5: 'Grade 5 (Primary 5)', 6: 'Grade 6 (Primary 6)', 7: 'Grade 7 (Prep 1)', 8: 'Grade 8 (Prep 2)', 9: 'Grade 9 (Prep 3)', 10: 'Grade 10 (Sec 1)', 11: 'Grade 11 (Sec 2)', 12: 'Grade 12 (Sec 3)' };
   function gradeName(g, lang) { return lang === 'en' ? gradeEn[g] : GRADE_AR[g]; }
 
+
+  /* Age stages: the judge asked that the ship, the missions and the questions change with the student's age. */
+  var STAGES = {
+    primary:   { grades: [4, 5, 6], ar: 'المرحلة الابتدائية', en: 'Primary school', ship: 'rocket', shipAr: 'صاروخ المستكشف الصغير', shipEn: 'Little Explorer rocket', drain: 0.55, qTime: 1.6, repair: 22, penalty: -8, cpEvery: 4, returns: 3 },
+    prep:      { grades: [7, 8, 9], ar: 'المرحلة الإعدادية', en: 'Preparatory school', ship: 'shuttle', shipAr: 'مكوك الفضاء', shipEn: 'Space shuttle', drain: 1, qTime: 1, repair: 18, penalty: -12, cpEvery: 5, returns: 2 },
+    secondary: { grades: [10, 11, 12], ar: 'المرحلة الثانوية', en: 'Secondary school', ship: 'station', shipAr: 'محطة الفضاء المدارية', shipEn: 'Orbital space station', drain: 1.25, qTime: 0.9, repair: 16, penalty: -14, cpEvery: 5, returns: 1 },
+    learning:  { grades: [0], ar: 'تعلّم حر', en: 'Learning track', ship: 'shuttle', shipAr: 'مكوك الفضاء', shipEn: 'Space shuttle', drain: 1, qTime: 1, repair: 18, penalty: -12, cpEvery: 5, returns: 2 }
+  };
+  function stageOf(g) { g = +g; return g === 0 ? 'learning' : g <= 6 ? 'primary' : g <= 9 ? 'prep' : 'secondary'; }
+
   function forSubject(s) { return Object.keys(C).filter(function (k) { return C[k].subject === s; }); }
-  return { SUBJECTS: SUBJECTS, ALL: C, forSubject: forSubject, GRADES: [7, 8, 9, 10, 11, 12], LEARNING_GRADE: 0, CURRICULUM: CURRICULUM, LEARNING: LEARNING,
+  return { SUBJECTS: SUBJECTS, ALL: C, forSubject: forSubject, GRADES: [4, 5, 6, 7, 8, 9, 10, 11, 12], LEARNING_GRADE: 0, STAGES: STAGES, stageOf: stageOf, CURRICULUM: CURRICULUM, LEARNING: LEARNING,
     subjectsFor: subjectsFor, name: name, lesson: lesson, subjectName: subjectName, gradeName: gradeName, gradeEn: gradeEn, gradeAr: GRADE_AR };
 });

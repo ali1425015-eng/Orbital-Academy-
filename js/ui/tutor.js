@@ -22,12 +22,21 @@
     return function () { done = true; bot && bot.classList.remove('talk'); };
   }
 
+  /* MCQ / true-false: "your answer · correct answer". Matching (selected = -2): how many links were right + the correct links. */
+  function answerLine(q, selected, res) {
+    if (q.qtype === 'match') {
+      var key = res.matchKey || [0, 1, 2, 3];
+      return (selected === -1 ? t('timedOut') : t('matchedN', { n: res.matched || 0 })) + ' · ' + t('correctAnswer') + ': ' +
+        q.pairs.map(function (l, i) { return '<b style="color:var(--green)" dir="auto">' + U.qhtml(l) + ' ↔ ' + U.esc(q.options[key[i]]) + '</b>'; }).join(' ، ');
+    }
+    return (selected === -1 ? t('timedOut') : t('yourAnswer') + ': <b dir="auto">' + U.esc(q.options[selected]) + '</b>') + ' · ' + t('correctAnswer') + ': <b style="color:var(--green)" dir="auto">' + U.esc(q.options[res.correctOptionIndex]) + '</b>';
+  }
   var Tutor = OA.Tutor = {};
   Tutor.open = function (q, selected, res, onDone) {
     var stop = null, lang = OA.I18N.get();
     var o = U.modal('<div class="modal-b"><div class="tutor"><div class="bot" id="bot">' + BOT + '</div><div>' +
       '<div class="row between"><h2>' + t('tutorTitle') + '</h2><span class="chip brand" id="prov">…</span></div>' +
-      '<p class="small mut" style="margin:6px 0 12px">' + (selected === -1 ? t('timedOut') : t('yourAnswer') + ': <b dir="auto">' + U.esc(q.options[selected]) + '</b>') + ' · ' + t('correctAnswer') + ': <b style="color:var(--green)" dir="auto">' + U.esc(q.options[res.correctOptionIndex]) + '</b></p>' +
+      '<p class="small mut" style="margin:6px 0 12px">' + answerLine(q, selected, res) + '</p>' +
       '<div class="typed" id="typed"><span class="mut">' + t('analysing') + '</span><span class="cursor"></span></div>' +
       '<form class="ask" id="ask"><input class="input" id="ask-in" maxlength="300" placeholder="' + t('askPlaceholder') + '"><button class="btn soft">' + U.icon('send', 16) + '</button></form>' +
       '<div class="typed small" id="ask-out" style="min-height:0;margin-top:8px"></div>' +
@@ -86,7 +95,8 @@
 
   Tutor.debrief = function (r, snap, cause) {
     var s = r.summary, acc = s.answered ? s.correct / s.answered : 0, lang = OA.I18N.get();
-    var title = r.survived ? '✅ ' + t('debriefOk') : cause === 'abort' ? '🛑 ' + t('debriefAbort') : ['oxygen', 'power', 'shield', 'comms'].indexOf(cause) >= 0 ? '🚨 ' + t('debriefFail', { s: t(cause) }) : '🛰️ ' + t('debriefEnd');
+    var stage = (r.user && r.user.stage) || 'prep', J = OA.Journey, exam = !!s.examCode;
+    var title = exam ? '🏫 ' + t('tripTitle') : r.survived ? '✅ ' + t('debriefOk') : cause === 'abort' ? '🛑 ' + t('debriefAbort') : ['oxygen', 'power', 'shield', 'comms'].indexOf(cause) >= 0 ? '🚨 ' + t('debriefFail', { s: OA.I18N.sys(cause, stage) }) : '🛰️ ' + t('debriefEnd');
     var concepts = Object.keys(s.concepts || {}).map(function (k) { return { tag: k, m: s.concepts[k] }; }).sort(function (a, b) { return a.m - b.m; });
     var advice = [];
     if (s.focus < 0.6 || s.rapid > 1) advice.push('🧘 ' + t('adviceFocus'));
@@ -95,14 +105,25 @@
     if (!advice.length) advice.push('🎯 ' + t('adviceKeep'));
     var stats = [[s.answered, t('dAnswered')], [Math.round(acc * 100) + '%', t('dAccuracy')], ['+' + U.fmt(s.xp), t('dXp', { b: r.bonus })], ['×' + s.bestCombo, t('dCombo')],
       [Math.round(s.focus * 100) + '%', t('dFocus')], [s.rapid, t('dRapid')], [r.rank.icon + ' ' + r.level, lang === 'en' ? r.rank.en : r.rank.ar], [U.fmt(r.totalXP), t('dTotal')]];
-    var o = U.modal('<div class="modal-h"><h2>' + title + '</h2></div><div class="modal-b stack-lg">' +
+    var cpStop = J.stop(s.checkpoint || 0);
+    var journey = '<div class="jline"><span class="jl-ic" style="--c:' + cpStop.color + '">' + cpStop.icon + '</span><div class="grow"><b>' + t('cpReached', { p: U.esc(J.name(s.checkpoint || 0, lang)) }) + '</b>' +
+      '<div class="small mut">' + (s.breakdowns ? '🚨 ' + t('bdCol') + ': ' + s.breakdowns + ' · ' : '') + U.esc(J.fact(s.checkpoint || 0, lang, stage)) + '</div></div></div>';
+    var score = exam ? '<div class="exam-score"><span>' + t('yourScore') + '</span><b class="num">' + s.correct + ' / ' + s.target + '</b><span class="chip ' + (s.correct / s.target >= 0.5 ? 'green' : 'red') + '">' + Math.round(s.correct / s.target * 100) + '%</span></div>' : '';
+    var review = r.review && r.review.length ? '<div><b>' + t('examReview') + '</b><div class="review">' + r.review.map(function (x, i) {
+      var key = x.qtype === 'match' ? x.pairs.map(function (l, j) { return U.qhtml(l) + ' ↔ ' + U.esc(x.options[j]); }).join(' ، ') : U.esc(x.options[x.correctOptionIndex]);
+      var mine = x.qtype === 'match' ? t('matchedN', { n: x.matched || 0 }) : (x.selected == null || x.selected < 0 ? t('timedOut') : U.esc(x.options[x.selected]));
+      return '<details class="rv ' + (x.correct ? 'ok' : 'bad') + '"><summary><span>' + (x.correct ? '✅' : '❌') + ' ' + (i + 1) + '.</span> <span dir="auto">' + U.qhtml(x.questionText).replace(/\n/g, ' ') + '</span></summary>' +
+        '<div class="small"><div>' + t('yourAnswerWas') + ': <b dir="auto">' + mine + '</b></div><div>' + t('correctAnswer') + ': <b style="color:var(--green)" dir="auto">' + key + '</b></div>' +
+        (x.explanation ? '<div class="mut" dir="auto">' + U.bidi(x.explanation) + '</div>' : '') + '</div></details>';
+    }).join('') + '</div></div>' : '';
+    var o = U.modal('<div class="modal-h"><h2>' + title + '</h2></div><div class="modal-b stack-lg">' + score + journey +
       '<div class="dstats">' + stats.map(function (x) { return '<div class="dstat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
       (r.badges.length ? '<div><b>' + t('newBadges') + ':</b> ' + r.badges.map(function (b) { var B = S.BADGES[b]; return '<span class="chip amber">' + B.icon + ' ' + U.esc(lang === 'en' ? B.en : B.ar) + '</span>'; }).join(' ') + '</div>' : '') +
       (concepts.length ? '<div><b>' + t('practiced') + '</b>' + concepts.map(function (c) { return '<div class="crow"><span>' + U.esc(U.conceptName(c.tag)) + '</span><div class="bar"><i style="width:' + Math.round(c.m * 100) + '%"></i></div><span class="num">' + Math.round(c.m * 100) + '%</span></div>'; }).join('') + '</div>' : '') +
-      '<div class="tipcard"><div>' + advice.join('<br>') + '</div></div>' +
-      '<div class="row end wrap"><button class="btn" id="db-home">' + t('backHome') + '</button><button class="btn primary" id="db-again">' + U.icon('play', 16) + t('newMission') + '</button></div></div>', { dismissable: false, size: 'wide' });
+      review + (exam ? '' : '<div class="tipcard"><div>' + advice.join('<br>') + '</div></div>') +
+      '<div class="row end wrap"><button class="btn' + (exam ? ' primary' : '') + '" id="db-home">' + t('backHome') + '</button>' + (exam ? '' : '<button class="btn primary" id="db-again">' + U.icon('play', 16) + t('newMission') + '</button>') + '</div></div>', { dismissable: false, size: 'wide' });
     if (r.survived) OA.Sound.level();
     U.$('#db-home').onclick = function () { o.close(); OA.Shell.go('home'); };
-    U.$('#db-again').onclick = function () { o.close(); OA.Mission.start(snap.subject, snap.opts); };
+    if (U.$('#db-again')) U.$('#db-again').onclick = function () { o.close(); OA.Mission.start(snap.subject, Object.assign({}, snap.opts, { startCp: r.user && r.user.journey ? (r.user.journey[snap.subject] || 0) : 0 })); };
   };
 })(window.OA = window.OA || {});

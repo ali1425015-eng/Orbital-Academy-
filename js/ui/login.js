@@ -9,7 +9,7 @@
   function gradeOptions(sel) {
     var s = sel == null ? '' : String(sel);
     return '<option value="" disabled' + (s === '' ? ' selected' : '') + '>' + t('gradePh') + '</option>' +
-      '<optgroup label="' + t('schoolGroup') + '">' + C.GRADES.map(function (g) { return '<option value="' + g + '"' + (s === String(g) ? ' selected' : '') + '>' + U.gradeName(g) + '</option>'; }).join('') + '</optgroup>' +
+      U.gradeGroups(s) +
       '<optgroup label="' + t('learningGroup') + '"><option value="0"' + (s === '0' ? ' selected' : '') + '>' + t('learningOpt') + '</option></optgroup>';
   }
   function langPill() { var l = OA.I18N.get(); return '<div class="lang-pill" role="group" aria-label="' + t('language') + '"><button type="button" data-l="ar" class="' + (l === 'ar' ? 'on' : '') + '">عربي</button><button type="button" data-l="en" class="' + (l === 'en' ? 'on' : '') + '">English</button></div>'; }

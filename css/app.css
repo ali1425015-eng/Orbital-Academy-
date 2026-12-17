@@ -398,3 +398,79 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 :root[data-theme="dark"] .brand-name { color: var(--ink); } :root[data-theme="dark"] .brand.light .brand-name { color: #fff; }
 :root[data-theme="dark"] .chip { border-color: var(--line); }
 :root[data-theme="dark"] a { color: var(--brand-ink); }
+
+/* ==========================================================================
+   v9 — judge's feedback: journey & checkpoints, matching / true-false,
+   age-stage ships, school Space Trip Day, sources page
+   ========================================================================== */
+/* journey strip (mission) */
+.journey-strip { display: flex; align-items: center; gap: 0; padding: 10px 16px; margin: 0 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow-x: auto; scrollbar-width: none; }
+.journey-strip .js { display: inline-flex; align-items: center; gap: 6px; flex: none; opacity: .45; }
+.journey-strip .js i { font-style: normal; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 18%, var(--surface)); border: 2px solid transparent; font-size: 1rem; }
+.journey-strip .js.done { opacity: 1; } .journey-strip .js.done i { border-color: var(--c); }
+.journey-strip .js.now { opacity: 1; } .journey-strip .js.now i { border-color: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent); }
+.journey-strip .js b { font-size: .8rem; white-space: nowrap; }
+.journey-strip .jtrack { position: relative; flex: 1 0 22px; min-width: 22px; height: 4px; margin: 0 4px 0 12px; margin-inline: 14px 4px; border-radius: 4px; background: var(--line); }
+.journey-strip .jtrack.done { background: var(--brand-2); }
+.journey-strip .jtrack s { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 4px; background: var(--brand); text-decoration: none; transition: width .4s; }
+.journey-strip .jtrack em { position: absolute; top: -11px; font-style: normal; font-size: .9rem; transform: translateX(-50%); transition: inset-inline-start .4s; }
+html[dir="rtl"] .journey-strip .jtrack em { transform: translateX(50%) scaleX(-1); }
+.journey-strip .jnext { flex: none; margin-inline-start: 12px; white-space: nowrap; }
+.jline { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); }
+.jl-ic { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; background: color-mix(in srgb, var(--c, var(--brand)) 18%, var(--surface)); border: 2px solid var(--c, var(--brand)); }
+.cp-modal { text-align: center; padding: 28px 24px; }
+.cp-planet { font-size: 3.4rem; width: 96px; height: 96px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--c) 30%, #fff), color-mix(in srgb, var(--c) 60%, var(--navy))); box-shadow: 0 0 0 8px color-mix(in srgb, var(--c) 18%, transparent), 0 12px 30px rgba(0,0,0,.2); animation: up .4s; }
+.factbox { margin-top: 14px; padding: 14px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); text-align: start; }
+.factbox p { font-weight: 600; } .factbox a { display: inline-block; margin-top: 8px; }
+/* journey map (home) */
+.jmap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.jstop { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; border: 1.5px solid var(--line-2); background: var(--surface); cursor: pointer; font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.jstop i { font-style: normal; font-size: 1.25rem; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+.jstop span { text-align: center; line-height: 1.2; }
+.jstop:disabled { opacity: .45; cursor: not-allowed; }
+.jstop.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+@media (max-width: 560px) { .jmap { grid-template-columns: repeat(5, 1fr); gap: 5px; } .jstop span { display: none; } }
+/* true / false */
+.options.tf { grid-template-columns: 1fr 1fr; }
+.options.tf .opt { justify-content: center; min-height: 84px; font-size: 1.2rem; }
+.options.tf .opt:nth-child(1) { --oc: #12B76A; } .options.tf .opt:nth-child(2) { --oc: #F04438; }
+/* matching board */
+.matchboard { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mcol { display: grid; gap: 10px; align-content: start; }
+.mitem { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line-2); background: var(--surface); cursor: pointer; font-weight: 700; text-align: start; box-shadow: 0 3px 0 var(--line-2); transition: border-color .15s, transform .08s; }
+.mitem .t { flex: 1; }
+.mitem .k { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: var(--mc); flex: none; font-size: .85rem; }
+.mitem .lnk { font-size: .8rem; color: var(--mut); min-width: 1.2em; text-align: center; }
+.mitem.R .lnk { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--mc, transparent); color: #fff; font-weight: 800; }
+.mitem.L.pick { border-color: var(--mc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mc) 22%, transparent); transform: translateY(-1px); }
+.mitem.linked { border-color: var(--mc); }
+.mitem.R:not(.linked):hover:not(:disabled) { border-color: var(--brand); }
+.mitem.right { border-color: var(--green) !important; background: var(--green-soft); }
+.mitem.wrong { border-color: var(--red) !important; background: var(--red-soft); }
+.mitem.wrong .lnk { color: var(--chip-green); font-weight: 800; white-space: nowrap; }
+.mitem:disabled { cursor: default; }
+@media (max-width: 560px) { .matchboard { gap: 8px; } .mitem { padding: 8px; font-size: .9rem; } }
+/* age-stage ships */
+.shipview.kid .flame { animation: flame .5s infinite alternate; transform-origin: 120px 230px; }
+@keyframes flame { from { transform: scaleY(.85); opacity: .85; } to { transform: scaleY(1.1); opacity: 1; } }
+.stage-primary .opt, .stage-primary .mitem { border-radius: 22px; }
+.stage-primary .qtext { font-size: 1.3rem; }
+/* school Space Trip Day */
+.tripcard { border: 1.5px solid color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.tripcard .card-h { background: linear-gradient(90deg, var(--amber-soft), transparent); }
+.triprow { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.triprow .grow { display: grid; }
+.tripform { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+.exam-score { display: flex; gap: 14px; align-items: center; justify-content: center; padding: 16px; border-radius: var(--r); background: var(--brand-soft); }
+.exam-score b { font-size: 2rem; color: var(--brand-ink); }
+.review { display: grid; gap: 8px; margin-top: 8px; max-height: 340px; overflow: auto; }
+.rv { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+.rv.ok { border-inline-start: 4px solid var(--green); } .rv.bad { border-inline-start: 4px solid var(--red); }
+.rv summary { cursor: pointer; font-weight: 600; } .rv .small > div { margin-top: 4px; }
+#m-exclock.low { color: var(--red); }
+/* sources page */
+.srclist { display: grid; gap: 12px; }
+.srclist > div { padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.srcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.srcstop { padding: 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface-2); border-top: 4px solid var(--c); }
+.srcstop p { margin: 8px 0; }

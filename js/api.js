@@ -37,7 +37,14 @@
   RemoteApi.prototype.updateMe = function (b) { return this.req('PATCH', 'me', b).then(function (r) { return r.user; }); };
   RemoteApi.prototype.publicBoard = function () { return this.req('GET', 'leaderboard/public').then(function (r) { return r.top; }); };
   RemoteApi.prototype.board = function (scope) { return this.req('GET', 'leaderboard?scope=' + scope); };
-  RemoteApi.prototype.startMission = function (subject, o) { o = o || {}; return this.req('POST', 'missions', { subject: subject, mode: o.mode, target: o.target, durationSec: o.durationSec }).then(function (r) { return r.mission; }); };
+  RemoteApi.prototype.startMission = function (subject, o) { o = o || {}; return this.req('POST', 'missions', { subject: subject, mode: o.mode, target: o.target, durationSec: o.durationSec, startCp: o.startCp, examCode: o.examCode }).then(function (r) { return r.mission; }); };
+  RemoteApi.prototype.checkpoint = function (mid, index) { return this.req('POST', 'missions/' + mid + '/checkpoint', { index: index }); };
+  RemoteApi.prototype.breakdown = function (mid) { return this.req('POST', 'missions/' + mid + '/breakdown', {}); };
+  RemoteApi.prototype.exams = function () { return this.req('GET', 'exams').then(function (r) { return r.exams; }); };
+  RemoteApi.prototype.createExam = function (b) { return this.req('POST', 'exams', b).then(function (r) { return r.exam; }); };
+  RemoteApi.prototype.examView = function (code) { return this.req('GET', 'exams/' + encodeURIComponent(code)); };
+  RemoteApi.prototype.closeExam = function (code) { return this.req('POST', 'exams/' + encodeURIComponent(code) + '/close', {}); };
+  RemoteApi.prototype.exportExam = function (code) { return this.download('exams/' + code + '/results.csv', 'space-trip-' + code + '.csv'); };
   RemoteApi.prototype.next = function (mid, ctx) { return this.req('POST', 'missions/' + mid + '/next', ctx); };
   RemoteApi.prototype.answer = function (mid, b) { return this.req('POST', 'missions/' + mid + '/answer', b); };
   RemoteApi.prototype.fifty = function (mid, qid) { return this.req('POST', 'missions/' + mid + '/fifty', { questionId: qid }); };
@@ -64,7 +71,7 @@
     Bank.chunks[key] = rows.map(function (r) {
       var subject = key.split('-')[0], rt = qr && qr[r[0]];
       return { questionId: r[0], gradeLevel: r[1], subject: subject, difficulty: r[2], difficultyLabel: ['', 'Easy', 'Medium', 'Hard'][r[2]], conceptTag: r[3], questionText: r[4], options: r[5],
-        correctOptionIndex: r[6], explanation: r[7], optionNotes: r[8], lang: r[9], ui: r[10] || null, rating: rt ? rt[0] : null, ratingN: rt ? rt[1] : 0 };
+        correctOptionIndex: r[6], explanation: r[7], optionNotes: r[8], lang: r[9], ui: r[10] || null, qtype: r[11] || undefined, pairs: r[12] || undefined, rating: rt ? rt[0] : null, ratingN: rt ? rt[1] : 0 };
     });
     (Bank.waiting[key] || []).forEach(function (f) { f(); }); delete Bank.waiting[key];
   };
@@ -89,10 +96,10 @@
   var LocalStore = {
     data: null,
     load: function () { try { this.data = JSON.parse(localStorage.getItem('oa_local_db') || 'null'); } catch (e) { this.data = null; }
-      this.data = this.data || { users: {}, creds: {}, missions: {}, answers: [], classes: {}, qrating: {} }; return this.data; },
+      this.data = this.data || { users: {}, creds: {}, missions: {}, answers: [], classes: {}, qrating: {} }; this.data.exams = this.data.exams || {}; return this.data; },
     save: function () {
       var d = this.data;
-      Object.keys(d.missions).forEach(function (k) { if (d.missions[k].endedAt && Date.now() - d.missions[k].endedAt > 7 * 86400000) delete d.missions[k]; });
+      Object.keys(d.missions).forEach(function (k) { if (d.missions[k].endedAt && !d.missions[k].examCode && Date.now() - d.missions[k].endedAt > 7 * 86400000) delete d.missions[k]; });
       if (d.answers.length > 4000) d.answers = d.answers.slice(-4000);
       for (var i = 0; i < 3; i++) { try { localStorage.setItem('oa_local_db', JSON.stringify(d)); return true; } catch (e) { d.answers = d.answers.slice(-Math.floor(d.answers.length / 2)); } }
       return false;
@@ -105,7 +112,7 @@
     var h = 0x811c9dc5, out = ''; for (var r = 0; r < 8; r++) { for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i) + r; h = Math.imul(h, 16777619); } out += ('0000000' + (h >>> 0).toString(16)).slice(-8); }
     return Promise.resolve(out);
   }
-  function validGrade(g) { return g !== undefined && g !== null && g !== '' && (+g === 0 || (+g >= 7 && +g <= 12)); }
+  function validGrade(g) { return g !== undefined && g !== null && g !== '' && (+g === 0 || (+g >= 4 && +g <= 12)); }
   function uid() { return 'L-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function fail(code) { var e = new Error(code); e.code = code; return Promise.reject(e); }
 
@@ -162,22 +169,37 @@
     return Promise.resolve({ scope: scope, top: list.slice(0, 10).map(function (u) { return { username: u.username, displayName: u.displayName, avatar: u.avatar, totalXP: u.totalXP, weeklyXP: u.weeklyXP, currentLevel: u.currentLevel, gradeLevel: u.gradeLevel }; }),
       me: { rank: me.role === 'student' ? (rank < 0 ? list.length + 1 : rank + 1) : null, score: me[key], total: list.length } });
   };
+  function missionOut(m) { return { missionId: m.missionId, subject: m.subject, mode: m.mode, target: m.target, durationSec: m.durationSec, startedAt: m.startedAt, stage: m.stage, cpEvery: m.cpEvery, returns: m.returns, startCp: m.startCp, cp: m.cp, examCode: m.examCode || null, examTitle: m.examTitle || null }; }
   L.startMission = function (subject, o) {
     o = o || {};
-    var u = this.user(); if (C.subjectsFor(u.gradeLevel).indexOf(subject) < 0) return fail('bad_subject');
-    var m = S.startMission(u, { missionId: uid(), subject: subject, mode: o.mode, target: o.target, durationSec: o.durationSec }, Date.now());
+    var u = this.user(), self = this, m;
+    if (o.examCode) {   // school Space Trip Day (offline: the exam lives in this browser, e.g. one shared classroom computer)
+      var ex = this.db.exams[String(o.examCode).trim().toUpperCase()];
+      if (!ex || ex.closed) return fail('exam_not_found');
+      if (u.role !== 'student') return fail('students_only');
+      if (ex.classCode && ex.classCode !== u.classCode) return fail('exam_other_class');
+      if (Object.keys(this.db.missions).some(function (k) { var x = self.db.missions[k]; return x.examCode === ex.code && x.uid === u.uid; })) return fail('exam_already_taken');
+      m = S.startMission(u, { missionId: uid(), exam: ex, order: this.rng.shuffle(ex.questionIds.slice()) }, Date.now()); m.examTitle = ex.title;
+    } else {
+      if (C.subjectsFor(u.gradeLevel).indexOf(subject) < 0) return fail('bad_subject');
+      m = S.startMission(u, { missionId: uid(), subject: subject, mode: o.mode, target: o.target, durationSec: o.durationSec, startCp: o.startCp }, Date.now());
+    }
     this.db.missions[m.missionId] = m; LocalStore.save();
-    return Promise.resolve({ missionId: m.missionId, subject: m.subject, mode: m.mode, target: m.target, durationSec: m.durationSec, startedAt: m.startedAt });
+    return Promise.resolve(missionOut(m));
   };
+  L.examPool = function (ex) { return Bank.pool(ex.subject, ex.grade, ex.ui).then(function (rows) { var want = {}; ex.questionIds.forEach(function (id) { want[id] = 1; }); return rows.filter(function (q) { return want[q.questionId]; }); }); };
+  L.checkpoint = function (mid, index) { var u = this.user(), m = this.db.missions[mid]; if (!m) return fail('mission_not_found'); var r = S.checkpoint(u, m, index, Date.now()); if (r.error) return fail(r.error); LocalStore.save(); return Promise.resolve(r); };
+  L.breakdown = function (mid) { var m = this.db.missions[mid]; if (!m) return fail('mission_not_found'); var r = S.breakdown(m); if (r.error) return fail(r.error); LocalStore.save(); return Promise.resolve(r); };
   L.next = function (mid, ctx) {
     var self = this, u = this.user(), m = this.db.missions[mid];
     if (!m || m.endedAt) return fail('mission_not_found');
     if (m.mode === 'count' && m.answered >= m.target) return fail('mission_complete');
-    return Bank.pool(m.subject, u.gradeLevel, ctx && ctx.lang).then(function (pool) {
+    var ex = m.examCode && this.db.exams[m.examCode];
+    return (ex ? this.examPool(ex) : Bank.pool(m.subject, u.gradeLevel, ctx && ctx.lang)).then(function (pool) {
       var r = S.nextQuestion(u, m, pool, ctx, OA.Model, Date.now(), function () { return self.rng.next(); });
       if (!r) throw { code: 'no_questions' };
-      self.cache[r.q.questionId] = r.q;
-      return { question: S.publicQuestion(r.q), predicted: r.predicted, risk: r.risk, riskThreshold: OA.Model ? OA.Model.disengage.threshold : 0.45, mastery: r.mastery, elo: r.elo,
+      self.cache[r.q.questionId] = r.q; LocalStore.save();
+      return { question: S.publicQuestion(r.q, r.perm), exam: !!m.examCode, predicted: r.predicted, risk: r.risk, riskThreshold: OA.Model ? OA.Model.disengage.threshold : 0.45, mastery: r.mastery, elo: r.elo,
         conceptAr: C.name(r.q.conceptTag, 'ar'), conceptEn: C.name(r.q.conceptTag, 'en'), expectedSec: OA.Rules.expectedSeconds(r.q) };
     });
   };
@@ -187,10 +209,10 @@
     var r = S.answer(u, m, q, { selected: b.selected, ms: b.ms, hidden: b.hidden, idleMs: b.idleMs, usedHint: b.usedHint }, Date.now());
     if (r.error) return fail(r.error);
     if (r.newQRating != null) { var o = this.db.qrating[q.questionId] || [null, 0]; this.db.qrating[q.questionId] = [r.newQRating, o[1] + 1]; q.rating = r.newQRating; q.ratingN = o[1] + 1; }
-    this.db.answers.push({ ts: Date.now(), uid: u.uid, username: u.username, missionId: mid, questionId: q.questionId, subject: q.subject, conceptTag: q.conceptTag, selected: b.selected,
+    this.db.answers.push({ ts: Date.now(), uid: u.uid, username: u.username, missionId: mid, questionId: q.questionId, subject: q.subject, conceptTag: q.conceptTag, selected: Array.isArray(b.selected) ? -2 : b.selected,
       correct: r.correct ? 1 : 0, rapid: r.rapid ? 1 : 0, ms: r.ms, hidden: b.hidden ? 1 : 0, xp: r.xp, pBefore: +r.pBefore.toFixed(4), masteryAfter: +r.mastery.toFixed(4), focus: +r.focus.toFixed(3) });
     LocalStore.save(); delete r.newQRating;
-    return Promise.resolve(r);
+    return Promise.resolve(m.examCode ? S.examSafe(r) : r);
   };
   L.fifty = function (mid, qid) {
     var m = this.db.missions[mid], q = this.cache[qid]; if (!m || !q) return fail('mission_not_found');
@@ -199,12 +221,16 @@
   L.end = function (mid, survived) {
     var u = this.user(), m = this.db.missions[mid]; if (!m) return fail('mission_not_found');
     var r = S.endMission(u, m, { survived: survived }, Date.now()); if (r.error) return fail(r.error);
-    LocalStore.save(); r.user = S.publicUser(u); return Promise.resolve(r);
+    LocalStore.save(); r.user = S.publicUser(u);
+    if (!m.examCode) return Promise.resolve(r);
+    var self = this, ex = this.db.exams[m.examCode];
+    return (ex ? this.examPool(ex) : Promise.resolve([])).then(function (pool) { var by = {}; pool.forEach(function (q) { by[q.questionId] = q; }); Object.keys(self.cache).forEach(function (k) { by[k] = by[k] || self.cache[k]; }); r.review = S.examReview(m, function (id) { return by[id]; }); return r; });
   };
   L.tutor = function (qid, sel, lang) { var q = this.cache[qid], u = this.user(); return Promise.resolve({ text: OA.TutorLocal.explain(q, sel, u.gradeLevel, lang), provider: 'local' }); };
   L.ask = function (qid, msg, mid, lang) {
     var q = this.cache[qid], m = mid && this.db.missions[mid], u = this.user();
     var before = !!(m && !m.endedAt && m.served && m.served.id === qid);
+    if (m && m.examCode && !m.endedAt) return fail('exam_no_tutor');
     return Promise.resolve({ text: OA.TutorLocal.askLocal(q, u.gradeLevel, before, lang), provider: 'local', before: before });
   };
   L.progress = function () {
@@ -244,6 +270,46 @@
     var self = this, u = this.user();
     return Bank.pool(subject, grade, lang).then(function (rows) { return self.rng.shuffle(rows).slice(0, limit || 10).map(function (q) { return u.role === 'teacher' ? q : S.publicQuestion(q); }); });
   };
+  /* ---- school exams (offline) ---- */
+  L.exams = function () {
+    var u = this.user(), self = this, all = Object.keys(this.db.exams).map(function (k) { return self.db.exams[k]; });
+    var taken = function (code, uidv) { return Object.keys(self.db.missions).filter(function (k) { var x = self.db.missions[k]; return x.examCode === code && (!uidv || x.uid === uidv); }).length; };
+    var pub = function (e, extra) { return Object.assign({ code: e.code, title: e.title, subject: e.subject, grade: e.grade, ui: e.ui, classCode: e.classCode, count: e.questionIds.length, durationSec: e.durationSec, createdAt: e.createdAt, closed: !!e.closed }, extra || {}); };
+    if (u.role === 'teacher') return Promise.resolve(all.filter(function (e) { return e.teacherUid === u.uid; }).sort(function (a, b) { return b.createdAt - a.createdAt; }).map(function (e) { return pub(e, { taken: taken(e.code) }); }));
+    return Promise.resolve(all.filter(function (e) { return !e.closed && u.classCode && e.classCode === u.classCode && e.grade === u.gradeLevel && !taken(e.code, u.uid); }).map(function (e) { return pub(e); }));
+  };
+  L.createExam = function (b) {
+    var u = this.user(), self = this; if (u.role !== 'teacher') return fail('teachers_only');
+    var grade = +b.grade; if (!validGrade(grade) || grade === 0) return fail('bad_grade');
+    var lang = b.lang === 'en' ? 'en' : 'ar'; if (C.subjectsFor(grade, lang).indexOf(b.subject) < 0) return fail('bad_subject');
+    var cc = String(b.classCode || '').trim().toUpperCase(); if (cc && (!this.db.classes[cc] || this.db.classes[cc].teacherUid !== u.uid)) return fail('class_not_found');
+    var count = Math.max(5, Math.min(40, parseInt(b.count, 10) || 15)), dur = Math.max(5, Math.min(120, parseInt(b.minutes, 10) || 20)) * 60;
+    return Bank.pool(b.subject, grade, lang).then(function (pool) {
+      var ids = S.pickExam(pool, count, function () { return self.rng.next(); }); if (ids.length < count) throw { code: 'no_questions' };
+      var code; do { code = 'T' + Math.random().toString(36).slice(2, 7).toUpperCase(); } while (self.db.exams[code] || code.length < 6);
+      var ex = { code: code, teacherUid: u.uid, classCode: cc, title: String(b.title || '').trim().slice(0, 60) || 'Space Trip Day', subject: b.subject, grade: grade, ui: lang, durationSec: dur, questionIds: ids, createdAt: Date.now() };
+      self.db.exams[code] = ex; LocalStore.save();
+      return { code: code, title: ex.title, subject: ex.subject, grade: grade, ui: lang, classCode: cc, count: ids.length, durationSec: dur, createdAt: ex.createdAt, closed: false };
+    });
+  };
+  L.examView = function (code) {
+    var u = this.user(), self = this, e = this.db.exams[code]; if (!e || e.teacherUid !== u.uid) return fail('exam_not_found');
+    var ms = Object.keys(this.db.missions).map(function (k) { return self.db.missions[k]; }).filter(function (m) { return m.examCode === code; });
+    var results = ms.map(function (m) { var s = self.db.users[m.uid]; return s ? S.examRow(m, s) : null; }).filter(Boolean).sort(function (a, b) { return b.score - a.score || a.durationSec - b.durationSec; });
+    var per = {}; ms.forEach(function (m) { (m.answers || []).forEach(function (a) { var x = per[a.id] = per[a.id] || { n: 0, c: 0 }; x.n++; if (a.correct) x.c++; }); });
+    return this.examPool(e).then(function (pool) {
+      var by = {}; pool.forEach(function (q) { by[q.questionId] = q; });
+      return { exam: { code: e.code, title: e.title, subject: e.subject, grade: e.grade, ui: e.ui, classCode: e.classCode, count: e.questionIds.length, durationSec: e.durationSec, createdAt: e.createdAt, closed: !!e.closed },
+        results: results, questions: e.questionIds.map(function (id) { var q = by[id]; return q ? { questionId: id, questionText: q.questionText, qtype: q.qtype || null, conceptTag: q.conceptTag, difficulty: q.difficulty, n: (per[id] || {}).n || 0, correct: (per[id] || {}).c || 0 } : null; }).filter(Boolean) };
+    });
+  };
+  L.closeExam = function (code) { var u = this.user(), e = this.db.exams[code]; if (!e || e.teacherUid !== u.uid) return fail('exam_not_found'); e.closed = true; LocalStore.save(); return Promise.resolve({ ok: true }); };
+  L.exportExam = function (code) {
+    return this.examView(code).then(function (v) {
+      saveBlob(new Blob([csv(v.results.map(function (r) { return { username: r.username, displayName: r.displayName, correct: r.correct, total: r.total, scorePct: Math.round(r.score * 100), answered: r.answered, durationSec: r.durationSec, checkpointReached: r.checkpoint, breakdowns: r.breakdowns, rapidGuesses: r.rapid, tabSwitches: r.tabSwitches, finished: r.finished ? 1 : 0 }; }))], { type: 'text/csv' }), 'space-trip-' + code + '.csv');
+    });
+  };
+
   function csv(rows) {
     if (!rows.length) return 'empty\n'; var cols = Object.keys(rows[0]);
     return '﻿' + cols.join(',') + '\n' + rows.map(function (r) { return cols.map(function (c) { var v = r[c]; v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n') + '\n';

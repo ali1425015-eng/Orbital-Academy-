@@ -57,7 +57,28 @@
       firstClass: 'أنشئ أول فصل لتبدأ متابعة طلابك.', joinCode: 'كود الانضمام', exportCsv: 'تصدير الإجابات CSV', studentCol: 'الطالب', missionsCol: 'مهام', focusCol: 'التركيز', rapidCol: 'تخمين سريع',
       weakestCol: 'أضعف المفاهيم', lastActive: 'آخر نشاط', noStudents: 'لا يوجد طلاب بعد — شارك الكود {c}', weakConcepts: 'المفاهيم الأضعف في الفصل', students: 'طالب',
       bankPreview: 'استعراض بنك الأسئلة', random5: 'اعرض 5 أسئلة عشوائية', teacherHint: 'شارك كود الفصل مع طلابك؛ يضيفونه عند التسجيل أو من الإعدادات.', tryGame: 'جرّب اللعبة',
+      // ---- v9: judge's feedback (age stages, checkpoints, matching, school Space Trip Day, sources) ----
+      primaryGroup: 'المرحلة الابتدائية', prepGroup: 'المرحلة الإعدادية', secGroup: 'المرحلة الثانوية',
+      oxygen_p: 'الهواء', power_p: 'الوقود', shield_p: 'الدرع', comms_p: 'الراديو', oxygen_s: 'دعم الحياة', power_s: 'شبكة الطاقة', shield_s: 'الدروع', comms_s: 'الاتصالات',
+      yourShip: 'مركبتك: {s}', journeyTitle: 'رحلتك في الفضاء', journeyHint: 'كل {n} أسئلة تصل إلى نقطة تفتيش جديدة قبل أن تتعطل مركبتك. اختر نقطة وصلت إليها لتبدأ منها.',
+      startFrom: 'الانطلاق من: {p}', reached: 'تم الوصول', locked: 'لم تصل بعد', nextStop: 'التالي: {p}', cpIn: 'بعد {n} أسئلة',
+      cpReached: 'وصلت إلى {p}!', cpSaved: 'تم حفظ نقطة التفتيش، ويمكنك العودة إليها في أي وقت.', cpNewRecord: 'أبعد نقطة تصل إليها في هذه المادة 🎉', source: 'المصدر', continueTrip: 'متابعة الرحلة',
+      breakdownTitle: 'المركبة تعطلت! 🚨', breakdownSub: 'نفد {s}. يمكنك العودة إلى آخر نقطة تفتيش ({p}) وإكمال الرحلة.', returnsLeft: 'مرات العودة المتبقية: {n}', backToCp: 'العودة إلى {p}', endTrip: 'إنهاء الرحلة',
+      examBreakdown: 'الامتحان مستمر: سيتم إصلاح المركبة عند آخر نقطة تفتيش ({p}). يُسجَّل العطل للمعلم.',
+      matchHint: 'اختر عنصراً من العمود الأول ثم ما يناسبه من العمود الثاني.', checkMatch: 'تأكيد التوصيل', clearMatch: 'مسح', matchedN: '{n} من 4 توصيلات صحيحة', tfLabel: 'صح أم خطأ', matchLabel: 'توصيل',
+      tripTitle: 'يوم الرحلة الفضائية 🏫', tripSub: 'امتحان المدرسة الدوري… على شكل رحلة فضائية بوقت محدد.', joinTrip: 'دخول', tripCodePh: 'كود الرحلة من المعلم', tripsOpen: 'رحلات فصلك المفتوحة',
+      noTrips: 'لا توجد رحلات مفتوحة لفصلك الآن. أدخل الكود الذي أعطاه لك المعلم.', tripInfo: '{n} سؤالاً · {m} دقيقة', startTrip: 'ابدأ الرحلة', examMode: 'امتحان', confirmTrip: 'ستبدأ رحلة «{t}»: {n} سؤالاً في {m} دقيقة، ومحاولة واحدة فقط. في الامتحان لا يوجد مدرس ذكي ولا تلميحات، وتظهر الإجابات الصحيحة بعد الانتهاء. هل أنت جاهز؟',
+      examRight: 'إجابة صحيحة ✔', examWrong: 'إجابة خاطئة ✘ — ستراها في المراجعة بعد الامتحان', examReview: 'مراجعة إجابات الامتحان', yourScore: 'نتيجتك', yourAnswerWas: 'إجابتك',
+      tripsTeacher: 'يوم الرحلة الفضائية — امتحانات المدرسة', tripsTeacherSub: 'امتحان دوري لفصلك بأسلوب رحلة فضائية: نفس الأسئلة لكل الطلاب (بترتيب مختلف)، وقت محدد، ونقاط تفتيش، ونتائج فورية.',
+      newTrip: 'رحلة جديدة', tripName: 'اسم الرحلة', tripNamePh: 'مثال: امتحان شهر نوفمبر', qCount: 'عدد الأسئلة', duration: 'المدة (دقيقة)', forClass: 'الفصل', examLang: 'لغة الأسئلة', createTrip: 'إنشاء الرحلة',
+      tripCreated: 'تم إنشاء الرحلة — الكود: {c}', results: 'النتائج', scoreCol: 'الدرجة', timeCol: 'الوقت', cpCol: 'أبعد نقطة', bdCol: 'أعطال', tabsCol: 'مغادرة', closeTrip: 'إغلاق الرحلة', closed: 'مغلقة', openS: 'مفتوحة',
+      takenN: '{n} طالب', qSuccess: 'نسبة النجاح في كل سؤال', noResults: 'لم يكمل أي طالب الرحلة بعد — شارك الكود {c}', classAvg: 'متوسط الفصل', needClass: 'أنشئ فصلاً أولاً ثم أنشئ له رحلة.', view: 'عرض',
+      navSources: 'المصادر', sourcesTitle: 'المصادر العلمية والبيانات', sourcesSub: 'من أين جاءت المعلومات، وكم سؤالاً في كل مرحلة، والأبحاث التي بُني عليها النظام.',
+      bankNumbers: 'بنك الأسئلة بالأرقام', byStage: 'حسب المرحلة', byType: 'حسب نوع السؤال', typeMcq: 'اختيار من متعدد', typeTf: 'صح أم خطأ', typeMatch: 'توصيل', totalQ: 'إجمالي الأسئلة',
+      journeySources: 'محطات الرحلة ومصادرها', contentSources: 'مصادر المحتوى العلمي', methodSources: 'الأبحاث التي بُني عليها النظام', srcNote: 'كل الأسئلة تُولَّد وتُفحص آلياً (npm test) وتُعاد حسابات الإجابات الرقمية بمحلل مستقل. خريطة المنهج تحتاج مراجعة معلم المادة مقابل الكتب الرسمية.',
       errors: {
+        exam_not_found: 'كود الرحلة غير صحيح أو أُغلقت الرحلة.', exam_already_taken: 'أكملت هذه الرحلة من قبل — محاولة واحدة لكل طالب.', exam_other_class: 'هذه الرحلة لفصل آخر.', exam_time_up: 'انتهى وقت الامتحان.',
+        exam_no_tutor: 'المدرس الذكي غير متاح أثناء الامتحان.', students_only: 'للطلاب فقط.', checkpoint_too_early: 'لم تصل لنقطة التفتيش بعد.', bad_checkpoint: 'نقطة تفتيش غير صحيحة.', not_available: 'غير متاح لهذا السؤال.', class_not_found: 'الفصل غير موجود.',
         bad_credentials: 'اسم المستخدم أو كلمة المرور غير صحيحة.', username_taken: 'اسم المستخدم مستخدم بالفعل.', weak_password: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.',
         bad_username: 'اسم المستخدم: 3–20 حرفاً (حروف وأرقام و _ . -).', bad_grade: 'اختر الصف الدراسي أو وضع التعلّم الحر.', bad_class_code: 'كود الفصل غير صحيح.', rate_limited: 'محاولات كثيرة — انتظر دقيقة.',
         unauthorized: 'انتهت الجلسة — سجّل الدخول مرة أخرى.', network: 'تعذر الاتصال بالخادم.', google_not_configured: 'تسجيل Google غير مفعّل على هذا الخادم.', teachers_only: 'هذه الصفحة للمعلمين فقط.',
@@ -119,7 +140,28 @@
       firstClass: 'Create your first class to start following your students.', joinCode: 'Join code', exportCsv: 'Export answers (CSV)', studentCol: 'Student', missionsCol: 'Missions', focusCol: 'Focus', rapidCol: 'Rapid guesses',
       weakestCol: 'Weakest concepts', lastActive: 'Last active', noStudents: 'No students yet — share the code {c}', weakConcepts: 'Weakest concepts in the class', students: 'students',
       bankPreview: 'Question bank preview', random5: 'Show 5 random questions', teacherHint: 'Share the class code with your students; they add it at sign-up or in Settings.', tryGame: 'Try the game',
+      // ---- v9 ----
+      primaryGroup: 'Primary school', prepGroup: 'Preparatory school', secGroup: 'Secondary school',
+      oxygen_p: 'Air', power_p: 'Fuel', shield_p: 'Shield', comms_p: 'Radio', oxygen_s: 'Life support', power_s: 'Power grid', shield_s: 'Shields', comms_s: 'Comms',
+      yourShip: 'Your ship: {s}', journeyTitle: 'Your space journey', journeyHint: 'Every {n} questions you reach a new checkpoint — before your ship breaks down. Pick a checkpoint you reached to start from it.',
+      startFrom: 'Launch from: {p}', reached: 'Reached', locked: 'Not reached yet', nextStop: 'Next: {p}', cpIn: 'in {n} questions',
+      cpReached: 'You reached {p}!', cpSaved: 'Checkpoint saved — you can come back here any time.', cpNewRecord: 'Your farthest point in this subject 🎉', source: 'Source', continueTrip: 'Continue the trip',
+      breakdownTitle: 'The ship broke down! 🚨', breakdownSub: '{s} ran out. You can go back to your last checkpoint ({p}) and continue the trip.', returnsLeft: 'Returns left: {n}', backToCp: 'Back to {p}', endTrip: 'End the trip',
+      examBreakdown: 'The exam goes on: the ship is repaired at your last checkpoint ({p}). The breakdown is logged for your teacher.',
+      matchHint: 'Pick an item in the first column, then its partner in the second column.', checkMatch: 'Check links', clearMatch: 'Clear', matchedN: '{n} of 4 links correct', tfLabel: 'True or false', matchLabel: 'Matching',
+      tripTitle: 'Space Trip Day 🏫', tripSub: 'Your school\'s periodic exam… as a timed space trip.', joinTrip: 'Join', tripCodePh: 'Trip code from your teacher', tripsOpen: 'Open trips for your class',
+      noTrips: 'No open trips for your class right now. Enter the code your teacher gave you.', tripInfo: '{n} questions · {m} min', startTrip: 'Start the trip', examMode: 'Exam', confirmTrip: 'You are starting "{t}": {n} questions in {m} minutes, one attempt only. During the exam there is no AI tutor and no hints; the correct answers appear when you finish. Ready?',
+      examRight: 'Correct ✔', examWrong: 'Wrong ✘ — you will see it in the review after the exam', examReview: 'Exam review', yourScore: 'Your score', yourAnswerWas: 'Your answer',
+      tripsTeacher: 'Space Trip Day — school exams', tripsTeacherSub: 'A periodic exam for your class as a space trip: the same questions for every student (in a different order), a time limit, checkpoints and instant results.',
+      newTrip: 'New trip', tripName: 'Trip name', tripNamePh: 'e.g. November exam', qCount: 'Questions', duration: 'Duration (min)', forClass: 'Class', examLang: 'Question language', createTrip: 'Create trip',
+      tripCreated: 'Trip created — code: {c}', results: 'Results', scoreCol: 'Score', timeCol: 'Time', cpCol: 'Farthest', bdCol: 'Breakdowns', tabsCol: 'Left app', closeTrip: 'Close trip', closed: 'Closed', openS: 'Open',
+      takenN: '{n} students', qSuccess: 'Success rate per question', noResults: 'No student has finished yet — share the code {c}', classAvg: 'Class average', needClass: 'Create a class first, then a trip for it.', view: 'View',
+      navSources: 'Sources', sourcesTitle: 'Scientific sources & data', sourcesSub: 'Where the content comes from, how many questions each stage has, and the research the system is built on.',
+      bankNumbers: 'The question bank in numbers', byStage: 'By stage', byType: 'By question type', typeMcq: 'Multiple choice', typeTf: 'True / false', typeMatch: 'Matching', totalQ: 'Total questions',
+      journeySources: 'Journey stops and their sources', contentSources: 'Science content sources', methodSources: 'Research behind the system', srcNote: 'Every question is generated and checked automatically (npm test), and numeric answers are re-computed by an independent checker. The curriculum map still needs review by subject teachers against the official textbooks.',
       errors: {
+        exam_not_found: 'Wrong trip code, or the trip is closed.', exam_already_taken: 'You already flew this trip — one attempt per student.', exam_other_class: 'This trip is for another class.', exam_time_up: 'Exam time is up.',
+        exam_no_tutor: 'The AI tutor is off during the exam.', students_only: 'Students only.', checkpoint_too_early: 'Checkpoint not reached yet.', bad_checkpoint: 'Invalid checkpoint.', not_available: 'Not available for this question.', class_not_found: 'Class not found.',
         bad_credentials: 'Wrong username or password.', username_taken: 'That username is taken.', weak_password: 'The password needs at least 6 characters.',
         bad_username: 'Username: 3–20 characters (letters, digits, _ . -).', bad_grade: 'Choose a grade or the learning track.', bad_class_code: 'Invalid class code.', rate_limited: 'Too many attempts — wait a minute.',
         unauthorized: 'Your session expired — please sign in again.', network: 'Could not reach the server.', google_not_configured: 'Google sign-in is not enabled on this server.', teachers_only: 'This page is for teachers only.',
@@ -133,6 +175,17 @@
     en: { oxygen: ['Oxygen loop leak', 'CO₂ scrubber failure', 'Cabin pressure drop'], power: ['Reactor calibration fault', 'Solar array outage', 'Battery overload'],
       shield: ['Solar storm incoming', 'Micro-asteroid belt ahead', 'Heat shield crack'], comms: ['Lost signal with Earth', 'Main antenna jamming', 'Encrypted message from mission control'] }
   };
+  /* "the nature of the missions" changes with the age stage (judge's feedback) */
+  var CRISES_P = {
+    ar: { oxygen: ['البالونة الخضراء تحتاج هواءً', 'الروبوت الصغير يعطس من الغبار', 'نافذة الكابينة مفتوحة قليلاً'], power: ['البطارية تقول: أنا جائعة!', 'الألواح الشمسية نائمة', 'الصاروخ يحتاج وقوداً'],
+      shield: ['نيزك صغير يقترب', 'مطر من الحصى الفضائي', 'الشمس غاضبة اليوم'], comms: ['الأرض لا تسمعنا', 'القمر الصناعي يلعب الغميضة', 'رسالة من رائد فضاء صديق'] },
+    en: { oxygen: ['The green plant needs air', 'The little robot is sneezing dust', 'A cabin window is open a bit'], power: ['The battery says: I am hungry!', 'The solar panels fell asleep', 'The rocket needs fuel'],
+      shield: ['A small meteor is coming', 'Space-pebble rain', 'The Sun is grumpy today'], comms: ['Earth cannot hear us', 'The satellite is playing hide and seek', 'A message from a friendly astronaut'] } };
+  var CRISES_S = {
+    ar: { oxygen: ['تسرّب في نظام دعم الحياة', 'تشبّع مُرشّحات CO₂', 'هبوط ضغط في الوحدة السكنية'], power: ['انحراف تيار في شبكة الطاقة', 'ظل كوكبي يقطع الألواح الشمسية', 'سخونة زائدة في المحوّلات'],
+      shield: ['انبعاث كتلي إكليلي (CME)', 'حطام مداري بسرعة 7 km/s', 'إشعاع كوني مرتفع'], comms: ['تداخل في نطاق الترددات', 'فقد محاذاة الهوائي عالي الكسب', 'تأخير في وصلة الأقمار الصناعية'] },
+    en: { oxygen: ['Life-support leak', 'CO₂ scrubbers saturated', 'Habitat module pressure drop'], power: ['Power-grid current drift', 'Planetary shadow cuts the solar arrays', 'Transformer overheating'],
+      shield: ['Coronal mass ejection (CME)', 'Orbital debris at 7 km/s', 'High cosmic radiation'], comms: ['Frequency-band interference', 'High-gain antenna misaligned', 'Satellite relay delay'] } };
   var lang = 'ar';
   try { lang = localStorage.getItem('oa_lang') || ((navigator.language || '').slice(0, 2) === 'en' ? 'en' : 'ar'); } catch (e) { }
   if (lang !== 'en') lang = 'ar';
@@ -148,7 +201,8 @@
     get: function () { return lang; },
     set: function (l) { lang = l === 'en' ? 'en' : 'ar'; try { localStorage.setItem('oa_lang', lang); } catch (e) { } apply(); },
     err: function (code) { return (D[lang].errors[code]) || (lang === 'en' ? 'Something went wrong: ' : 'حدث خطأ: ') + code; },
-    crises: function (sys) { return CRISES[lang][sys]; },
+    crises: function (sys, stage) { return (stage === 'primary' ? CRISES_P : stage === 'secondary' ? CRISES_S : CRISES)[lang][sys]; },
+    sys: function (sys, stage) { return t(sys + (stage === 'primary' ? '_p' : stage === 'secondary' ? '_s' : '')); },
     apply: apply
   };
   apply();

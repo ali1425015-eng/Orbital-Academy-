@@ -7,6 +7,7 @@
   function items(u) {
     var list = [['home', 'home', 'navHome'], ['board', 'trophy', 'navBoard'], ['progress', 'chart', 'navProgress']];
     if (u.role === 'teacher') list.push(['teacher', 'users', 'navTeacher']);
+    list.push(['sources', 'book', 'navSources']);
     list.push(['settings', 'settings', 'navSettings']);
     return list;
   }
@@ -39,9 +40,9 @@
   function go(page) {
     current = OA.Pages[page] ? page : 'home';
     U.show('app'); frame();
-    var titles = { home: 'navHome', board: 'navBoard', progress: 'navProgress', settings: 'navSettings', teacher: 'navTeacher' };
+    var titles = { home: 'navHome', board: 'navBoard', progress: 'navProgress', settings: 'navSettings', teacher: 'navTeacher', sources: 'navSources' };
     U.$('#ptitle').textContent = t(titles[current]);
     OA.Pages[current](U.$('#page'));
   }
-  OA.Shell = { go: go, refreshTop: function () { if (!U.$('#app').classList.contains('hidden')) { var p = current; frame(); U.$('#ptitle').textContent = t({ home: 'navHome', board: 'navBoard', progress: 'navProgress', settings: 'navSettings', teacher: 'navTeacher' }[p]); OA.Pages[p](U.$('#page')); } } };
+  OA.Shell = { go: go, refreshTop: function () { if (!U.$('#app').classList.contains('hidden')) { var p = current; frame(); U.$('#ptitle').textContent = t({ home: 'navHome', board: 'navBoard', progress: 'navProgress', settings: 'navSettings', teacher: 'navTeacher', sources: 'navSources' }[p]); OA.Pages[p](U.$('#page')); } } };
 })(window.OA = window.OA || {});

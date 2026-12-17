@@ -20,8 +20,9 @@
      response-time-effort idea of Wise & Kong (2005). Rapid guesses earn no
      XP and do not move the ability estimate. */
   function expectedSeconds(q) {
-    var chars = (q.questionText || '').length + (q.options || []).join(' ').length;
-    return (3 + 0.045 * chars) * (1 + 0.3 * ((q.difficulty || 2) - 1));
+    var chars = (q.questionText || '').length + (q.options || []).join(' ').length + (q.pairs || []).join(' ').length;
+    var base = (3 + 0.045 * chars) * (1 + 0.3 * ((q.difficulty || 2) - 1));
+    return q.qtype === 'match' ? base + 8 : base;   // matching needs 4 links, not one tap
   }
   function isRapid(q, ms) { return ms < Math.max(1600, 250 * expectedSeconds(q)); }
   /* focus ∈ [0,1], exponential moving average of an engagement signal. */

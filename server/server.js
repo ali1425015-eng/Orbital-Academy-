@@ -57,12 +57,12 @@ function loadUser(uid) {
 const saveUserStmt = db.prepare(`UPDATE users SET displayName=?, gradeLevel=?, avatar=?, classCode=?, totalXP=?, currentLevel=?, weeklyXP=?, weekKey=?, streakDays=?, lastActiveDay=?, state=? WHERE uid=?`);
 function saveUser(u) {
   saveUserStmt.run(u.displayName, u.gradeLevel, u.avatar, u.classCode || null, u.totalXP, u.currentLevel, u.weeklyXP, u.weekKey || '', u.streakDays, u.lastActiveDay || '',
-    JSON.stringify({ badges: u.badges, stats: u.stats, resources: u.resources, learner: u.learner }), u.uid);
+    JSON.stringify({ badges: u.badges, stats: u.stats, resources: u.resources, journey: u.journey || {}, learner: u.learner }), u.uid);
 }
 function insertUser(u, extra) {
   db.prepare(`INSERT INTO users (uid, username, displayName, passHash, salt, googleSub, email, role, gradeLevel, avatar, classCode, totalXP, currentLevel, weeklyXP, weekKey, streakDays, lastActiveDay, state, createdAt)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,0,1,0,'',0,'',?,?)`).run(u.uid, u.username, u.displayName, extra.passHash || null, extra.salt || null, extra.googleSub || null, extra.email || null,
-    u.role, u.gradeLevel, u.avatar, u.classCode || null, JSON.stringify({ badges: u.badges, stats: u.stats, resources: u.resources, learner: u.learner }), u.createdAt);
+    u.role, u.gradeLevel, u.avatar, u.classCode || null, JSON.stringify({ badges: u.badges, stats: u.stats, resources: u.resources, journey: u.journey || {}, learner: u.learner }), u.createdAt);
 }
 
 /* ---------- missions ---------- */
@@ -71,9 +71,9 @@ function loadMission(id, uid) {
   return r ? JSON.parse(r.state) : null;
 }
 function saveMission(m) {
-  db.prepare(`INSERT INTO missions (missionId, uid, subject, startedAt, endedAt, answered, correct, rapid, xp, survived, state) VALUES (?,?,?,?,?,?,?,?,?,?,?)
+  db.prepare(`INSERT INTO missions (missionId, uid, subject, startedAt, endedAt, answered, correct, rapid, xp, survived, state, examCode) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(missionId) DO UPDATE SET endedAt=excluded.endedAt, answered=excluded.answered, correct=excluded.correct, rapid=excluded.rapid, xp=excluded.xp, survived=excluded.survived, state=excluded.state`)
-    .run(m.missionId, m.uid, m.subject, m.startedAt, m.endedAt, m.answered, m.correct, m.rapid, m.xp, m.survived == null ? null : (m.survived ? 1 : 0), JSON.stringify(m));
+    .run(m.missionId, m.uid, m.subject, m.startedAt, m.endedAt, m.answered, m.correct, m.rapid, m.xp, m.survived == null ? null : (m.survived ? 1 : 0), JSON.stringify(m), m.examCode || null);
 }
 
 /* ---------- http helpers ---------- */
@@ -112,7 +112,7 @@ function cleanUsername(s) {
   if (!/^[\p{L}\p{N}_.\-]{3,20}$/u.test(s)) throw new HttpError(400, 'bad_username');
   return s;
 }
-function cleanGrade(g) { g = parseInt(g, 10); if (!(g === 0 || (g >= 7 && g <= 12))) throw new HttpError(400, 'bad_grade'); return g; }   // 0 = learning track
+function cleanGrade(g) { g = parseInt(g, 10); if (!(g === 0 || (g >= 4 && g <= 12))) throw new HttpError(400, 'bad_grade'); return g; }   // 0 = learning track, 4–6 primary, 7–9 prep, 10–12 secondary
 const hasGrade = g => g !== undefined && g !== null && g !== '';
 const AVATARS = ['🧑‍🚀', '👩‍🚀', '👨‍🚀', '🤖', '👽', '🦊', '🐼', '🦉', '🐉', '🛸', '🌟', '🪐'];
 function newUid() { return crypto.randomUUID(); }
@@ -202,23 +202,39 @@ route('GET', '/api/questions', (req, url) => {
   return { questions: rows.map(q => u.role === 'teacher' ? q : Service.publicQuestion(q)) };
 });
 
+function missionOut(m) {
+  return { missionId: m.missionId, subject: m.subject, mode: m.mode, target: m.target, durationSec: m.durationSec, startedAt: m.startedAt,
+    stage: m.stage, cpEvery: m.cpEvery, returns: m.returns, startCp: m.startCp, cp: m.cp, examCode: m.examCode || null, examTitle: m.examTitle || null };
+}
 route('POST', '/api/missions', async (req) => {
   const u = requireUser(req), b = await readBody(req);
+  if (b.examCode) {   // school Space Trip Day
+    const ex = loadExam(String(b.examCode).trim().toUpperCase());
+    if (!ex || ex.closed) throw new HttpError(404, 'exam_not_found');
+    if (u.role !== 'student') throw new HttpError(403, 'students_only');
+    if (ex.classCode && ex.classCode !== u.classCode) throw new HttpError(403, 'exam_other_class');
+    if (db.prepare('SELECT 1 FROM missions WHERE examCode = ? AND uid = ?').get(ex.code, u.uid)) throw new HttpError(409, 'exam_already_taken');
+    const order = ex.questionIds.slice(); for (let i = order.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [order[i], order[j]] = [order[j], order[i]]; }   // each student gets their own order
+    const m = Service.startMission(u, { missionId: crypto.randomUUID(), exam: ex, order }, Date.now());
+    m.examTitle = ex.title;
+    saveMission(m); saveUser(u);
+    return { mission: missionOut(m) };
+  }
   const subject = cleanSubject(b.subject, u.gradeLevel);   // the subject is chosen ONCE per mission
-  const m = Service.startMission(u, { missionId: crypto.randomUUID(), subject, mode: b.mode, target: b.target, durationSec: parseInt(b.durationSec, 10) || 300 }, Date.now());
+  const m = Service.startMission(u, { missionId: crypto.randomUUID(), subject, mode: b.mode, target: b.target, durationSec: parseInt(b.durationSec, 10) || 300, startCp: b.startCp }, Date.now());
   saveMission(m); saveUser(u);
-  return { mission: { missionId: m.missionId, subject: m.subject, mode: m.mode, target: m.target, durationSec: m.durationSec, startedAt: m.startedAt } };
+  return { mission: missionOut(m) };
 });
 
 route('POST', '/api/missions/:id/next', async (req, url, p) => {
   const u = requireUser(req), b = await readBody(req);
   const m = loadMission(p.id, u.uid); if (!m || m.endedAt) throw new HttpError(404, 'mission_not_found');
   if (m.mode === 'count' && m.answered >= m.target) throw new HttpError(409, 'mission_complete');
-  const pool = poolFor(m.subject, u.gradeLevel, cleanLang(b.lang));
+  const pool = m.queue ? m.queue.map(id => Q.get(id)).filter(Boolean) : poolFor(m.subject, u.gradeLevel, cleanLang(b.lang));
   const r = Service.nextQuestion(u, m, pool, { focus: b.focus == null ? null : Number(b.focus), tabSwitches: Number(b.tabSwitches) || 0, sinceBreakMin: b.sinceBreakMin == null ? null : Number(b.sinceBreakMin) }, Model, Date.now());
   if (!r) throw new HttpError(404, 'no_questions');
   saveMission(m);
-  return { question: Service.publicQuestion(r.q), predicted: r.predicted, risk: r.risk, riskThreshold: Model ? Model.disengage.threshold : 0.45, mastery: r.mastery, elo: r.elo,
+  return { question: Service.publicQuestion(r.q, r.perm), exam: !!m.examCode, predicted: r.predicted, risk: r.risk, riskThreshold: Model ? Model.disengage.threshold : 0.45, mastery: r.mastery, elo: r.elo,
     conceptAr: Concepts.name(r.q.conceptTag, 'ar'), conceptEn: Concepts.name(r.q.conceptTag, 'en'), expectedSec: Rules.expectedSeconds(r.q) };
 });
 
@@ -230,8 +246,9 @@ route('POST', '/api/missions/:id/answer', async (req, url, p) => {
   rateLimit('ans:' + u.uid, 90);
   const m = loadMission(p.id, u.uid); if (!m || m.endedAt) throw new HttpError(404, 'mission_not_found');
   const q = Q.get(String(b.questionId)); if (!q) throw new HttpError(404, 'question_not_found');
-  const sel = parseInt(b.selected, 10);
-  if (!(sel === -1 || (sel >= 0 && sel < 4))) throw new HttpError(400, 'bad_selection');
+  // MCQ / true-false: one index (-1 = time ran out). Matching: an array of 4 indices (the right item chosen for each left item).
+  const sel = Array.isArray(b.selected) ? b.selected.slice(0, 4).map(x => parseInt(x, 10)) : parseInt(b.selected, 10);
+  if (!Array.isArray(sel) && !(sel === -1 || (sel >= 0 && sel < 4))) throw new HttpError(400, 'bad_selection');
   const now = Date.now();
   const r = Service.answer(u, m, q, { selected: sel, ms: Number(b.ms) || 0, hidden: !!b.hidden, idleMs: Number(b.idleMs) || 0, usedHint: !!b.usedHint }, now);
   if (r.error) throw new HttpError(409, r.error);
@@ -239,12 +256,26 @@ route('POST', '/api/missions/:id/answer', async (req, url, p) => {
   try {
     if (r.newQRating != null) { updQ.run(r.newQRating, r.correct ? 1 : 0, q.questionId); q.rating = r.newQRating; q.ratingN = (q.ratingN || 0) + 1; }
     else updQcount.run(r.correct ? 1 : 0, q.questionId);
-    insAnswer.run(u.uid, m.missionId, q.questionId, q.conceptTag, q.subject, sel, r.correct ? 1 : 0, r.rapid ? 1 : 0, r.ms, b.hidden ? 1 : 0, r.xp, r.pBefore, r.mastery, r.focus, now);
+    insAnswer.run(u.uid, m.missionId, q.questionId, q.conceptTag, q.subject, Array.isArray(sel) ? -2 : sel, r.correct ? 1 : 0, r.rapid ? 1 : 0, r.ms, b.hidden ? 1 : 0, r.xp, r.pBefore, r.mastery, r.focus, now);
     saveMission(m); saveUser(u);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
   delete r.newQRating;
-  return r;
+  return m.examCode ? Service.examSafe(r) : r;
+});
+
+/* checkpoints: the client reports reaching the next stop; the server checks the student really answered enough questions */
+route('POST', '/api/missions/:id/checkpoint', async (req, url, p) => {
+  const u = requireUser(req), b = await readBody(req);
+  const m = loadMission(p.id, u.uid); if (!m) throw new HttpError(404, 'mission_not_found');
+  const r = Service.checkpoint(u, m, b.index, Date.now()); if (r.error) throw new HttpError(409, r.error);
+  saveMission(m); saveUser(u); return r;
+});
+route('POST', '/api/missions/:id/breakdown', async (req, url, p) => {
+  const u = requireUser(req);
+  const m = loadMission(p.id, u.uid); if (!m) throw new HttpError(404, 'mission_not_found');
+  const r = Service.breakdown(m); if (r.error) throw new HttpError(409, r.error);
+  saveMission(m); return r;
 });
 
 route('POST', '/api/missions/:id/fifty', async (req, url, p) => {
@@ -262,6 +293,7 @@ route('POST', '/api/missions/:id/end', async (req, url, p) => {
   if (r.error) throw new HttpError(409, r.error);
   saveMission(m); saveUser(u);
   r.user = Service.publicUser(u);
+  if (m.examCode) r.review = Service.examReview(m, id => Q.get(id));
   return r;
 });
 
@@ -272,7 +304,7 @@ route('POST', '/api/tutor', async (req) => {
   const u = requireUser(req), b = await readBody(req);
   const q = Q.get(String(b.questionId)); if (!q) throw new HttpError(404, 'question_not_found');
   const sel = parseInt(b.selected, 10);
-  if (sel !== -1 && !(sel >= 0 && sel < 4)) throw new HttpError(400, 'bad_selection');
+  if (sel !== -1 && sel !== -2 && !(sel >= 0 && sel < 4)) throw new HttpError(400, 'bad_selection');   // -2 = a matching attempt
   const lang = cleanLang(b.lang), local = TutorLocal.explain(q, sel, u.gradeLevel, lang);
   if (!tutor.provider()) return { text: local, provider: 'local', source: 'curriculum' };
   const key = q.questionId + ':' + sel + ':' + u.gradeLevel + ':' + lang;
@@ -292,6 +324,7 @@ route('POST', '/api/tutor/ask', async (req) => {
   // the SERVER decides whether the question is still unanswered (a client cannot claim otherwise)
   const m = b.missionId ? loadMission(String(b.missionId), u.uid) : null;
   const before = !!(m && !m.endedAt && m.served && m.served.id === q.questionId);
+  if (m && m.examCode && !m.endedAt) throw new HttpError(403, 'exam_no_tutor');   // no tutor during a school exam
   const lang = cleanLang(b.lang);
   if (!tutor.provider()) return { text: TutorLocal.askLocal(q, u.gradeLevel, before, lang), provider: 'local', before };
   rateLimit('ask:' + u.uid, 12);
@@ -362,6 +395,62 @@ route('GET', '/api/classes/:code/answers.csv', (req, url, p) => {
   const rows = db.prepare('SELECT a.ts, u.username, a.missionId, a.questionId, a.subject, a.conceptTag, a.selected, a.correct, a.rapid, a.ms, a.hidden, a.xp, a.pBefore, a.masteryAfter, a.focus FROM answers a JOIN users u ON u.uid = a.uid WHERE u.classCode = ? ORDER BY a.ts').all(c.code);
   return { __csv: toCsv(rows), __name: 'class-' + c.code + '-answers.csv' };
 });
+/* ---------- School mode: "Space Trip Day" exams ----------
+   A teacher picks a class, subject, grade, number of questions and a time limit. The server freezes a
+   balanced question set; every student of the class flies the same trip once (own question order),
+   and the teacher sees scores, time used, checkpoints reached, breakdowns and focus signals. */
+function loadExam(code) { const r = db.prepare('SELECT state, closed FROM exams WHERE code = ?').get(code); if (!r) return null; const e = JSON.parse(r.state); e.closed = !!r.closed; return e; }
+function ownExam(u, code) { const e = loadExam(code); if (!e || e.teacherUid !== u.uid) throw new HttpError(404, 'exam_not_found'); return e; }
+function examMissions(code) { return db.prepare('SELECT uid, state FROM missions WHERE examCode = ?').all(code).map(r => ({ uid: r.uid, m: JSON.parse(r.state) })); }
+route('POST', '/api/exams', async (req) => {
+  const u = requireTeacher(req), b = await readBody(req);
+  const grade = cleanGrade(b.grade);
+  if (grade === 0) throw new HttpError(400, 'bad_grade');
+  const subject = cleanSubject(b.subject, grade), ui = cleanLang(b.lang);
+  if (subject === 'arabic' && ui === 'en') throw new HttpError(400, 'bad_subject');
+  const classCode = String(b.classCode || '').trim().toUpperCase();
+  if (classCode) ownClass(u, classCode);
+  const count = Math.max(5, Math.min(40, parseInt(b.count, 10) || 15)), durationSec = Math.max(5, Math.min(120, parseInt(b.minutes, 10) || 20)) * 60;
+  const pool = poolFor(subject, grade, ui);
+  const ids = Service.pickExam(pool, count, () => crypto.randomInt(1e9) / 1e9);
+  if (ids.length < count) throw new HttpError(400, 'no_questions');
+  let code; do { code = 'T' + crypto.randomBytes(4).toString('base64url').replace(/[-_]/g, 'X').slice(0, 5).toUpperCase(); } while (db.prepare('SELECT 1 FROM exams WHERE code=?').get(code));
+  const ex = { code, teacherUid: u.uid, classCode, title: String(b.title || '').trim().slice(0, 60) || 'Space Trip Day', subject, grade, ui, durationSec, questionIds: ids, createdAt: Date.now() };
+  db.prepare('INSERT INTO exams (code, teacherUid, classCode, state, createdAt) VALUES (?,?,?,?,?)').run(code, u.uid, classCode || null, JSON.stringify(ex), ex.createdAt);
+  return { exam: examPublic(ex) };
+});
+function examPublic(e, extra) {
+  return Object.assign({ code: e.code, title: e.title, subject: e.subject, grade: e.grade, ui: e.ui, classCode: e.classCode, count: e.questionIds.length, durationSec: e.durationSec, createdAt: e.createdAt, closed: !!e.closed }, extra || {});
+}
+route('GET', '/api/exams', (req) => {
+  const u = requireUser(req);
+  if (u.role === 'teacher') {
+    return { exams: db.prepare('SELECT code FROM exams WHERE teacherUid = ? ORDER BY createdAt DESC').all(u.uid).map(r => { const e = loadExam(r.code); return examPublic(e, { taken: db.prepare('SELECT COUNT(*) AS n FROM missions WHERE examCode = ?').get(e.code).n }); }) };
+  }
+  // student: the open trips of their class that they have not flown yet
+  if (!u.classCode) return { exams: [] };
+  return { exams: db.prepare('SELECT code FROM exams WHERE classCode = ? AND closed = 0 ORDER BY createdAt DESC').all(u.classCode).map(r => loadExam(r.code))
+    .filter(e => e.grade === u.gradeLevel && !db.prepare('SELECT 1 FROM missions WHERE examCode = ? AND uid = ?').get(e.code, u.uid)).map(e => examPublic(e)) };
+});
+route('GET', '/api/exams/:code', (req, url, p) => {
+  const u = requireTeacher(req), e = ownExam(u, p.code);
+  const rows = examMissions(e.code).map(({ uid, m }) => { const s = loadUser(uid); return s ? Service.examRow(m, s) : null; }).filter(Boolean).sort((a, b) => b.score - a.score || a.durationSec - b.durationSec);
+  // per-question difficulty: share of the class that got each question right
+  const per = {};
+  examMissions(e.code).forEach(({ m }) => (m.answers || []).forEach(a => { const x = per[a.id] = per[a.id] || { n: 0, c: 0 }; x.n++; if (a.correct) x.c++; }));
+  const questions = e.questionIds.map(id => { const q = Q.get(id); return q ? { questionId: id, questionText: q.questionText, qtype: q.qtype || null, conceptTag: q.conceptTag, difficulty: q.difficulty, n: (per[id] || {}).n || 0, correct: (per[id] || {}).c || 0 } : null; }).filter(Boolean);
+  return { exam: examPublic(e), results: rows, questions };
+});
+route('POST', '/api/exams/:code/close', (req, url, p) => {
+  const u = requireTeacher(req), e = ownExam(u, p.code);
+  db.prepare('UPDATE exams SET closed = 1 WHERE code = ?').run(e.code); return { ok: true };
+});
+route('GET', '/api/exams/:code/results.csv', (req, url, p) => {
+  const u = requireTeacher(req), e = ownExam(u, p.code);
+  const rows = examMissions(e.code).map(({ uid, m }) => { const s = loadUser(uid); if (!s) return null; const r = Service.examRow(m, s); return { username: r.username, displayName: r.displayName, correct: r.correct, total: r.total, scorePct: Math.round(r.score * 100), answered: r.answered, durationSec: r.durationSec, checkpointReached: r.checkpoint, breakdowns: r.breakdowns, rapidGuesses: r.rapid, tabSwitches: r.tabSwitches, finished: r.finished ? 1 : 0 }; }).filter(Boolean);
+  return { __csv: toCsv(rows), __name: 'space-trip-' + e.code + '.csv' };
+});
+
 function toCsv(rows) {
   if (!rows.length) return 'empty\n';
   const cols = Object.keys(rows[0]);

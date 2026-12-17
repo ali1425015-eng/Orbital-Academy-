@@ -66,7 +66,7 @@
         '<div class="row"><span class="avatar" style="width:56px;height:56px;font-size:1.8rem">' + U.esc(u.avatar) + '</span><div><b>' + U.esc(u.displayName) + '</b><div class="small mut" dir="ltr" style="text-align:start">@' + U.esc(u.username) + '</div></div></div>' +
         '<div class="field"><span>' + t('avatar') + '</span><div class="avatars" id="avs">' + AV.map(function (a) { return '<button type="button" class="' + (a === u.avatar ? 'on' : '') + '" data-a="' + a + '">' + a + '</button>'; }).join('') + '</div></div>' +
         (u.role === 'student' ? '<label class="field"><span>' + t('learningMode') + ' / ' + t('grade') + '</span><select class="input" id="s-grade">' +
-          '<optgroup label="' + t('schoolGroup') + '">' + C.GRADES.map(function (g) { return '<option value="' + g + '"' + (g === u.gradeLevel ? ' selected' : '') + '>' + U.gradeName(g) + '</option>'; }).join('') + '</optgroup>' +
+          U.gradeGroups(u.gradeLevel) +
           '<optgroup label="' + t('learningGroup') + '"><option value="0"' + (+u.gradeLevel === 0 ? ' selected' : '') + '>' + t('learningOpt') + '</option></optgroup></select></label>' +
           '<label class="field"><span>' + t('classCode') + '</span><div class="row"><input class="input" id="s-class" maxlength="6" value="' + U.esc(u.classCode || '') + '" style="text-transform:uppercase" dir="ltr"><button class="btn" id="s-join">' + t('save') + '</button></div></label>' : '') +
       '</div></section>' +
@@ -89,5 +89,39 @@
     U.$('#s-sound').onchange = function () { st.sound = this.checked; U.saveSettings(); };
     U.$('#s-timer').onchange = function () { st.timer = this.checked; U.saveSettings(); };
     U.$('#s-motion').onchange = function () { st.reduceMotion = this.checked; U.saveSettings(); };
+  };
+  /* ---------------- sources & data (judge: "more data and clearer resources") ---------------- */
+  var CONTENT = [
+    ['NASA Science — Solar System', 'https://science.nasa.gov/solar-system/', 'كواكب المجموعة الشمسية وحقائقها', 'Planet facts used in the journey and the space questions'],
+    ['NASA Space Place (for kids)', 'https://spaceplace.nasa.gov/', 'شرح مبسط للأطفال (المرحلة الابتدائية)', 'Kid-level explanations (primary stage)'],
+    ['ESA Kids', 'https://www.esa.int/kids/en/home', 'وكالة الفضاء الأوروبية — مواد للأطفال', 'European Space Agency — material for children'],
+    ['Egyptian Knowledge Bank (EKB) — Study', 'https://www.ekb.eg/', 'بنك المعرفة المصري: كتب ومراجع المناهج', 'Egyptian Knowledge Bank: curriculum books and references'],
+    ['Ministry of Education and Technical Education (Egypt)', 'https://moe.gov.eg/', 'وزارة التربية والتعليم: خريطة المناهج لكل صف', 'Ministry of Education: the curriculum for each grade'],
+    ['BIPM — The International System of Units (SI)', 'https://www.bipm.org/en/measurement-units', 'الوحدات الدولية المستخدمة في أسئلة الوحدات', 'The SI units used in the units questions']
+  ];
+  var METHODS = [
+    ['Pelánek, R. (2016). Applications of the Elo rating system in adaptive educational systems. Computers & Education, 98, 169–179.', 'مستوى الطالب وصعوبة السؤال', 'Student level and question difficulty'],
+    ['Corbett, A. T., & Anderson, J. R. (1994). Knowledge tracing: Modeling the acquisition of procedural knowledge. User Modeling and User-Adapted Interaction, 4, 253–278.', 'تتبع إتقان كل مفهوم (BKT)', 'Mastery of every concept (BKT)'],
+    ['Wise, S. L., & Kong, X. (2005). Response time effort: A new measure of examinee motivation in computer-based tests. Applied Measurement in Education, 18(2), 163–183.', 'رصد التخمين السريع', 'Rapid-guess detection'],
+    ['Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3), 354–380.', 'التكرار المتباعد للمراجعة', 'Spaced repetition for review'],
+    ['Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255.', 'لماذا تفيد الامتحانات الدورية القصيرة (يوم الرحلة الفضائية)', 'Why short periodic tests help (Space Trip Day)'],
+    ['Sailer, M., & Homner, L. (2020). The gamification of learning: A meta-analysis. Educational Psychology Review, 32, 77–112.', 'أثر التلعيب على التعلم', 'Effect of gamification on learning']
+  ];
+  OA.Pages.sources = function (el) {
+    var l = OA.I18N.get(), J = OA.Journey, idx = window.OA_BANK_INDEX || { byGrade: {}, byType: {}, total: 0 };
+    var stage = function (gs) { return gs.reduce(function (a, g) { return a + (idx.byGrade[g] || 0); }, 0); };
+    var stages = [[t('primaryGroup'), stage([4, 5, 6])], [t('prepGroup'), stage([7, 8, 9])], [t('secGroup'), stage([10, 11, 12])], [t('learningGroup'), stage([0])]];
+    var bt = idx.byType || {}, types = [[t('typeMcq'), bt.mcq || 0], [t('typeMatch'), bt.match || 0], [t('typeTf'), bt.tf || 0]];
+    var bars = function (rows) { var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1])); return rows.map(function (r) { return '<div class="crow"><span>' + U.esc(r[0]) + '</span><div class="bar"><i style="width:' + Math.round(r[1] / mx * 100) + '%"></i></div><span class="num">' + U.fmt(r[1]) + '</span></div>'; }).join(''); };
+    el.innerHTML = '<div class="page-head"><h1>' + t('sourcesTitle') + '</h1><p>' + t('sourcesSub') + '</p></div>' +
+      '<div class="grid-2"><section class="card"><div class="card-h"><h3>' + U.icon('chart') + t('bankNumbers') + '</h3><span class="chip brand">' + t('totalQ') + ': <span class="num">' + U.fmt(idx.total) + '</span></span></div><div class="card-b">' +
+        '<b class="small">' + t('byStage') + '</b>' + bars(stages) + '<b class="small" style="display:block;margin-top:14px">' + t('byType') + '</b>' + bars(types) +
+        '<p class="tiny mut" style="margin-top:12px">' + t('srcNote') + '</p></div></section>' +
+      '<section class="card"><div class="card-h"><h3>' + U.icon('book') + t('contentSources') + '</h3></div><div class="card-b srclist">' +
+        CONTENT.map(function (c) { return '<div><a href="' + c[1] + '" target="_blank" rel="noopener"><b>' + U.esc(c[0]) + '</b></a><div class="tiny mut">' + U.esc(l === 'en' ? c[3] : c[2]) + '</div></div>'; }).join('') + '</div></section></div>' +
+      '<section class="card" style="margin-top:20px"><div class="card-h"><h3>🚀 ' + t('journeySources') + '</h3></div><div class="card-b"><div class="srcgrid">' +
+        J.STOPS.map(function (s, i) { return '<div class="srcstop" style="--c:' + s.color + '"><div class="row"><span class="jl-ic">' + s.icon + '</span><b>' + (i + 1) + '. ' + U.esc(l === 'en' ? s.en : s.ar) + '</b></div><p class="small" dir="auto">' + U.esc(J.fact(i, l, 'prep')) + '</p><a class="tiny" href="' + s.url + '" target="_blank" rel="noopener">' + t('source') + ': ' + U.esc(s.src) + '</a></div>'; }).join('') + '</div></div></section>' +
+      '<section class="card" style="margin-top:20px"><div class="card-h"><h3>' + U.icon('sparkle') + t('methodSources') + '</h3></div><div class="card-b srclist">' +
+        METHODS.map(function (m) { return '<div><div class="small">' + U.esc(m[0]) + '</div><div class="tiny mut">' + U.esc(l === 'en' ? m[2] : m[1]) + '</div></div>'; }).join('') + '</div></section>';
   };
 })(window.OA = window.OA || {});
