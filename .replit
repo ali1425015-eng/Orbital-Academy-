@@ -1,0 +1,13 @@
+modules = ["nodejs-22"]
+run = "npm start"
+
+[nix]
+channel = "stable-24_11"
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[deployment]
+run = ["npm", "start"]
+deploymentTarget = "vm"
