@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital Academy · ISEF Project SOFT-35</title>
+<meta name="description" content="Orbital Academy: an AI-driven adaptive learning platform using spaced repetition and attention monitoring. ISEF project SOFT-35.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#4D1434; --plum2:#6B1F49; --berry:#903163; --rose:#B2324B;
+  --navy:#1B2550; --ink:#22202A; --muted:#66606E; --line:#E6E0E6;
+  --bg:#FAF8FA; --card:#FFFFFF; --sky:#66B1CE;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+html[lang=ar] body{font-family:Cairo,Tahoma,sans-serif}
+html[lang=en] .ar, html[lang=ar] .en{display:none !important}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(77,20,52,.96);backdrop-filter:blur(6px);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:20px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;text-decoration:none}
+.brand .dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,var(--sky) 13% 40%,var(--berry) 41%);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.links{display:flex;gap:18px;margin-inline-start:auto;font-size:14px;font-weight:600}
+.links a{text-decoration:none;opacity:.85}.links a:hover{opacity:1}
+.lang{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.lang:hover{background:rgba(255,255,255,.12)}
+
+/* hero */
+header.hero{position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(1200px 500px at 80% -10%,#7a2a57 0,transparent 60%),linear-gradient(160deg,#2a0b1d 0%,var(--plum) 45%,#1d1638 100%)}
+.stars{position:absolute;inset:0;background-image:
+  radial-gradient(1.5px 1.5px at 10% 20%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 30% 70%,#fff9 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 55% 30%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 75% 80%,#fff8 50%,transparent 51%),
+  radial-gradient(2px 2px at 90% 15%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 45% 90%,#fff8 50%,transparent 51%),
+  radial-gradient(1px 1px at 20% 45%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 65% 55%,#fff5 50%,transparent 51%);
+  background-size:420px 300px;opacity:.9}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:80px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:20px}
+html[lang=ar] .tag{letter-spacing:0}
+h1{font-size:54px;line-height:1.05;margin:18px 0 12px;font-weight:800}
+.subtitle{font-size:19px;opacity:.92;max-width:560px;margin:0 0 26px}
+.team{font-size:14.5px;opacity:.85;margin-bottom:30px}
+.team b{opacity:1}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:#fff;color:var(--plum)}
+.btn.ghost{border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.shot{border-radius:16px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);background:#fff}
+.shot img{display:block;width:100%}
+
+/* sections */
+section{padding:76px 0}
+.eyebrow{color:var(--berry);font-weight:800;font-size:13px;letter-spacing:1.2px;text-transform:uppercase}
+html[lang=ar] .eyebrow{letter-spacing:0}
+h2{font-size:34px;margin:6px 0 14px;color:var(--plum);line-height:1.2}
+.lead{color:var(--muted);max-width:760px;font-size:17px;margin:0 0 36px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.stat .n{font-size:34px;font-weight:800;color:var(--plum);direction:ltr;unicode-bidi:isolate}
+html[lang=ar] .stat .n{text-align:right}
+.stat .l{color:var(--muted);font-size:14px}
+
+/* docs */
+#documents{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.doc{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbf7fa);text-decoration:none;min-height:200px;transition:box-shadow .2s, transform .2s}
+a.doc:hover{box-shadow:0 14px 30px rgba(77,20,52,.12);transform:translateY(-3px)}
+.doc .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--plum);color:#fff}
+.doc .ic svg{width:24px;height:24px}
+.doc h3{margin:6px 0 0;font-size:19px;color:var(--ink)}
+.doc p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
+.badge{align-self:flex-start;font-size:12px;font-weight:700;padding:5px 11px;border-radius:20px}
+.badge.soon{background:#F1E6EC;color:var(--berry)}
+.badge.ready{background:#E3F4EA;color:#1D7A46}
+.doc.pending{cursor:default}
+
+/* engine */
+.engine{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.step .k{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+.step h3{margin:0 0 6px;font-size:17px}
+.step p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+figcaption{padding:12px 16px;font-size:14px;color:var(--muted)}
+
+/* try */
+.try{background:linear-gradient(135deg,var(--plum),#2a1440);color:#fff;border-radius:24px;padding:44px;display:flex;gap:30px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.try h2{color:#fff;margin:0 0 6px}
+.try p{margin:0;opacity:.85}
+.url{font-family:ui-monospace,Menlo,monospace;font-size:13px;opacity:.75;word-break:break-all;direction:ltr;display:inline-block;margin-top:8px}
+
+footer{padding:40px 0;color:var(--muted);font-size:14px;text-align:center}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:48px}
+  h1{font-size:40px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .docs,.engine,.gallery{grid-template-columns:1fr}
+  .links{display:none}
+  .lang{margin-inline-start:auto}
+  .try{padding:28px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="dot"></span>Orbital Academy</a>
+    <div class="links">
+      <a href="#about"><span class="en">Project</span><span class="ar">المشروع</span></a>
+      <a href="#documents"><span class="en">Documents</span><span class="ar">الملفات</span></a>
+      <a href="#engine"><span class="en">How it works</span><span class="ar">آلية العمل</span></a>
+      <a href="#gallery"><span class="en">Screens</span><span class="ar">صور المنصة</span></a>
+    </div>
+    <button class="lang" id="langBtn" type="button"><span class="en">العربية</span><span class="ar">English</span></button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="stars"></div>
+  <div class="wrap">
+    <div>
+      <span class="tag"><span class="en">ISEF · Systems Software · SOFT-35</span><span class="ar">ISEF · برمجيات النظم · SOFT-35</span></span>
+      <h1>Orbital Academy</h1>
+      <p class="subtitle">
+        <span class="en">AI-Driven Adaptive Learning Platform Utilizing Spaced Repetition and Attention Monitoring to Improve Learning and Focus in Education</span>
+        <span class="ar">منصة تعلّم تكيّفي قائمة على الذكاء الاصطناعي تستخدم التكرار المتباعد ومراقبة الانتباه لتحسين التعلّم والتركيز في التعليم</span>
+      </p>
+      <div class="team">
+        <span class="en"><b>Ali Karam Abdelaal</b> &amp; <b>Mohamed Ayman Al-Sayed</b> · Assiut STEM School</span>
+        <span class="ar"><b>علي كرم عبد العال</b> و<b>محمد أيمن السيد</b> · مدرسة المتفوقين في العلوم والتكنولوجيا بأسيوط</span>
+      </div>
+      <div class="btns">
+        <a class="btn primary" id="appBtn" href="#" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M9 5h10v10"/></svg>
+          <span class="en">Open the live app</span><span class="ar">افتح المنصة الآن</span></a>
+        <a class="btn ghost" href="#documents"><span class="en">Project documents</span><span class="ar">ملفات المشروع</span></a>
+      </div>
+    </div>
+    <div class="shot"><img src="assets/10-secondary-en.jpg" alt="Orbital Academy mission screen: a question, the ship status panel and the AI co-pilot"></div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <div class="eyebrow"><span class="en">The project</span><span class="ar">المشروع</span></div>
+    <h2><span class="en">Personalized, attention-aware practice for every student</span><span class="ar">تدريب مخصص لكل طالب يراعي انتباهه</span></h2>
+    <p class="lead">
+      <span class="en">Orbital Academy is a bilingual (Arabic and English) adaptive learning platform for grades 4 to 12 that runs in any web browser. After every answer, one shared engine estimates the student's level, tracks mastery of each concept, schedules spaced review, filters rapid guesses and predicts disengagement, while a guarded AI tutor explains mistakes without revealing answers.</span>
+      <span class="ar">Orbital Academy منصة تعلّم تكيّفي ثنائية اللغة (العربية والإنجليزية) للصفوف من الرابع إلى الثاني عشر، تعمل على أي متصفح. بعد كل إجابة يقدّر محرك واحد مستوى الطالب، ويتتبع إتقانه لكل مفهوم، ويجدول المراجعة المتباعدة، ويستبعد التخمين السريع، ويتنبأ بفقدان التركيز، بينما يشرح المساعد الذكي الخطأ دون أن يكشف الإجابة.</span>
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="n">48,891</div><div class="l"><span class="en">questions in 4 subjects, 3 formats</span><span class="ar">سؤالًا في 4 مواد و3 أنواع</span></div></div>
+      <div class="stat"><div class="n">143</div><div class="l"><span class="en">concepts tracked with knowledge tracing</span><span class="ar">مفهومًا يُتتبع إتقانها</span></div></div>
+      <div class="stat"><div class="n">+9%</div><div class="l"><span class="en">learning gain over random practice (simulated, p &lt; 0.001)</span><span class="ar">زيادة في مكسب التعلّم مقارنة بالتدريب العشوائي (محاكاة، p &lt; 0.001)</span></div></div>
+      <div class="stat"><div class="n">10.9→7.6%</div><div class="l"><span class="en">rapid guessing after the focus protocol</span><span class="ar">انخفاض التخمين السريع ببروتوكول التركيز</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="documents">
+  <div class="wrap">
+    <div class="eyebrow"><span class="en">Documents</span><span class="ar">الملفات</span></div>
+    <h2><span class="en">Everything about the project in one place</span><span class="ar">كل ملفات المشروع في مكان واحد</span></h2>
+    <p class="lead"><span class="en">The full documents will be published here after the official submission.</span><span class="ar">سيتم نشر الملفات كاملة هنا بعد التسليم الرسمي.</span></p>
+    <div class="docs" id="docs"></div>
+  </div>
+</section>
+
+<section id="engine">
+  <div class="wrap">
+    <div class="eyebrow"><span class="en">How it works</span><span class="ar">آلية العمل</span></div>
+    <h2><span class="en">Six algorithms run after every answer</span><span class="ar">ست خوارزميات تعمل بعد كل إجابة</span></h2>
+    <p class="lead"><span class="en">The same engine runs in the browser, on the server and in the research simulator.</span><span class="ar">المحرك نفسه يعمل في المتصفح وعلى الخادم وفي محاكي البحث.</span></p>
+    <div class="engine">
+      <div class="step"><div class="k">1</div><h3><span class="en">Elo rating</span><span class="ar">تقييم Elo</span></h3><p><span class="en">Updates the student's ability and the question's difficulty, then picks a question with about a 72% chance of success.</span><span class="ar">يحدّث مستوى الطالب وصعوبة السؤال، ويختار سؤالًا احتمال نجاحه نحو 72%.</span></p></div>
+      <div class="step"><div class="k">2</div><h3><span class="en">Knowledge tracing</span><span class="ar">تتبع المعرفة (BKT)</span></h3><p><span class="en">Bayesian Knowledge Tracing estimates whether each of 143 concepts is mastered.</span><span class="ar">يقدّر هل أتقن الطالب كل مفهوم من 143 مفهومًا.</span></p></div>
+      <div class="step"><div class="k">3</div><h3><span class="en">Spaced review</span><span class="ar">المراجعة المتباعدة</span></h3><p><span class="en">A missed question returns after 10 minutes, then 1, 3, 7 and 16 days.</span><span class="ar">السؤال الخاطئ يعود بعد 10 دقائق ثم بعد 1 و3 و7 و16 يومًا.</span></p></div>
+      <div class="step"><div class="k">4</div><h3><span class="en">Rapid-guess filter</span><span class="ar">رصد التخمين السريع</span></h3><p><span class="en">Answers faster than 25% of the reading time earn no points and do not change the student's level.</span><span class="ar">الإجابة الأسرع من 25% من زمن القراءة لا تحصل على نقاط ولا تغيّر مستوى الطالب.</span></p></div>
+      <div class="step"><div class="k">5</div><h3><span class="en">Two ML models</span><span class="ar">نموذجا تعلّم آلي</span></h3><p><span class="en">Logistic-regression models in the browser predict correctness and disengagement, and trigger a guided break.</span><span class="ar">نماذج انحدار لوجستي داخل المتصفح تتنبأ بصحة الإجابة وبفقدان التركيز وتفعّل استراحة موجّهة.</span></p></div>
+      <div class="step"><div class="k">6</div><h3><span class="en">Guarded AI tutor</span><span class="ar">مساعد ذكي مقيّد</span></h3><p><span class="en">Explains the rule after a wrong answer without ever revealing the answer.</span><span class="ar">يشرح القاعدة بعد الإجابة الخاطئة دون أن يكشف الإجابة أبدًا.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery" style="padding-top:20px">
+  <div class="wrap">
+    <div class="eyebrow"><span class="en">Screens</span><span class="ar">صور المنصة</span></div>
+    <h2><span class="en">Inside the platform</span><span class="ar">من داخل المنصة</span></h2>
+    <div class="gallery">
+      <figure><img src="assets/1-home-primary.jpg" alt="Home screen for primary stage" loading="lazy"><figcaption><span class="en">Student home, primary stage</span><span class="ar">الصفحة الرئيسية للمرحلة الابتدائية</span></figcaption></figure>
+      <figure><img src="assets/2-matching.jpg" alt="Matching question" loading="lazy"><figcaption><span class="en">Matching questions</span><span class="ar">أسئلة التوصيل</span></figcaption></figure>
+      <figure><img src="assets/3-checkpoint.jpg" alt="Journey checkpoint" loading="lazy"><figcaption><span class="en">Journey checkpoints with NASA facts</span><span class="ar">محطات الرحلة بمعلومات من ناسا</span></figcaption></figure>
+      <figure><img src="assets/7-exam-mission.jpg" alt="Timed class exam" loading="lazy"><figcaption><span class="en">Timed class exam, "Space Trip Day"</span><span class="ar">امتحان الفصل الموقوت «يوم الرحلة الفضائية»</span></figcaption></figure>
+      <figure><img src="assets/9-teacher-results.jpg" alt="Teacher results" loading="lazy"><figcaption><span class="en">Teacher dashboard and results</span><span class="ar">لوحة المعلم والنتائج</span></figcaption></figure>
+      <figure><img src="assets/10-secondary-en.jpg" alt="Secondary stage mission in English" loading="lazy"><figcaption><span class="en">Secondary stage mission, English</span><span class="ar">مهمة المرحلة الثانوية بالإنجليزية</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="try">
+      <div>
+        <h2><span class="en">Try Orbital Academy now</span><span class="ar">جرّب Orbital Academy الآن</span></h2>
+        <p><span class="en">Free, in your browser, on any phone or computer.</span><span class="ar">مجانًا، من المتصفح، على أي هاتف أو كمبيوتر.</span></p>
+        <span class="url" id="appUrl"></span>
+      </div>
+      <a class="btn primary" id="appBtn2" href="#" target="_blank" rel="noopener"><span class="en">Open the live app</span><span class="ar">افتح المنصة الآن</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="en">Orbital Academy · ISEF project SOFT-35 · Ali Karam Abdelaal &amp; Mohamed Ayman Al-Sayed</span>
+    <span class="ar">Orbital Academy · مشروع ISEF رقم SOFT-35 · علي كرم عبد العال ومحمد أيمن السيد</span>
+  </div>
+</footer>
+
+<script>
+// ---- Edit here after submission: put each file's link in `url` (null = "coming after submission") ----
+const APP_URL = "https://orbital-academy-production-88d3c9e3.up.railway.app/";
+const DOCS = [
+  {icon:"doc",   url:null, en:["Abstract","Project summary: problem, design, testing and results."],          ar:["الملخص","ملخص المشروع: المشكلة والتصميم والاختبار والنتائج."]},
+  {icon:"book",  url:null, en:["Portfolio","The full research portfolio, written like a research paper."],      ar:["البورتفوليو","ملف البحث الكامل مكتوبًا كورقة بحثية."]},
+  {icon:"poster",url:null, en:["Poster","The ISEF poster with all figures, tables and references."],            ar:["البوستر","بوستر ISEF بكل الأشكال والجداول والمراجع."]},
+  {icon:"paper", url:null, en:["Research paper","IEEE-style paper with the full experiments and statistics."], ar:["الورقة البحثية","ورقة بحثية بصيغة IEEE بكل التجارب والإحصاء."]},
+  {icon:"slides",url:null, en:["Presentation","The slides we present to the judges."],                          ar:["العرض التقديمي","الشرائح التي نعرضها أمام لجنة التحكيم."]},
+  {icon:"code",  url:"https://github.com/ali1425015-eng/Orbital-Academy-", en:["Source code","The full open-source code of the platform on GitHub."], ar:["الكود المصدري","الكود الكامل للمنصة على GitHub."]}
+];
+const ICONS = {
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21h15M9 7h6"/>',
+  poster:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h3M13 12h3M8 16h8"/>',
+  paper:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 9h3M9 13h7M9 17h7"/>',
+  slides:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>',
+  code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>'
+};
+document.getElementById("docs").innerHTML = DOCS.map(d => {
+  const tag = d.url ? "a" : "div";
+  const attrs = d.url ? `href="${d.url}" target="_blank" rel="noopener"` : "";
+  const badge = d.url
+    ? `<span class="badge ready"><span class="en">Open</span><span class="ar">افتح</span></span>`
+    : `<span class="badge soon"><span class="en">After submission</span><span class="ar">بعد التسليم</span></span>`;
+  return `<${tag} class="doc ${d.url ? "" : "pending"}" ${attrs}>
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[d.icon]}</svg></div>
+    <h3><span class="en">${d.en[0]}</span><span class="ar">${d.ar[0]}</span></h3>
+    <p><span class="en">${d.en[1]}</span><span class="ar">${d.ar[1]}</span></p>${badge}</${tag}>`;
+}).join("");
+for (const id of ["appBtn","appBtn2"]) document.getElementById(id).href = APP_URL;
+document.getElementById("appUrl").textContent = APP_URL.replace(/^https:\/\//,"").replace(/\/$/,"");
+
+// language: ?lang=ar or saved choice
+const root = document.documentElement;
+function setLang(l){ root.lang = l; root.dir = l === "ar" ? "rtl" : "ltr"; try{localStorage.setItem("oa-lang", l)}catch(e){} }
+const q = new URLSearchParams(location.search).get("lang");
+let saved = null; try{ saved = localStorage.getItem("oa-lang") }catch(e){}
+setLang(q === "ar" || q === "en" ? q : (saved || "en"));
+document.getElementById("langBtn").onclick = () => setLang(root.lang === "ar" ? "en" : "ar");
+</script>
+</body>
+</html>
