@@ -5,117 +5,179 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbital Academy · ISEF Project SOFT-35</title>
 <meta name="description" content="Orbital Academy: an AI-driven adaptive learning platform using spaced repetition and attention monitoring. ISEF project SOFT-35.">
+<meta name="theme-color" content="#4D1434">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --plum:#4D1434; --plum2:#6B1F49; --berry:#903163; --rose:#B2324B;
+  --plum:#4D1434; --plum2:#6B1F49; --berry:#903163; --rose:#B2324B; --pink:#E9B7D1;
   --navy:#1B2550; --ink:#22202A; --muted:#66606E; --line:#E6E0E6;
-  --bg:#FAF8FA; --card:#FFFFFF; --sky:#66B1CE;
+  --bg:#FAF8FA; --card:#FFFFFF; --sky:#66B1CE; --link:#1155CC;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+body{margin:0;font-family:Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;overflow-x:hidden}
 html[lang=ar] body{font-family:Cairo,Tahoma,sans-serif}
 html[lang=en] .ar, html[lang=ar] .en{display:none !important}
 a{color:inherit}
-.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 
-/* nav */
-nav{position:sticky;top:0;z-index:20;background:rgba(77,20,52,.96);backdrop-filter:blur(6px);color:#fff}
+#progress{position:fixed;top:0;inset-inline-start:0;height:3px;width:0;z-index:50;background:linear-gradient(90deg,var(--sky),var(--pink),var(--rose))}
+
+nav{position:sticky;top:0;z-index:20;background:rgba(42,11,29,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
 nav .wrap{display:flex;align-items:center;gap:20px;height:62px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;text-decoration:none}
-.brand .dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,var(--sky) 13% 40%,var(--berry) 41%);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.brand .dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,var(--sky) 13% 40%,var(--berry) 41%);box-shadow:0 0 0 3px rgba(255,255,255,.15),0 0 18px rgba(233,183,209,.6)}
 .links{display:flex;gap:18px;margin-inline-start:auto;font-size:14px;font-weight:600}
-.links a{text-decoration:none;opacity:.85}.links a:hover{opacity:1}
+.links a{text-decoration:none;opacity:.8;position:relative}
+.links a:hover{opacity:1}
+.links a::after{content:"";position:absolute;inset-inline-start:0;bottom:-6px;height:2px;width:0;background:var(--pink);transition:width .25s}
+.links a:hover::after{width:100%}
 .lang{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .lang:hover{background:rgba(255,255,255,.12)}
 
-/* hero */
-header.hero{position:relative;overflow:hidden;color:#fff;
-  background:radial-gradient(1200px 500px at 80% -10%,#7a2a57 0,transparent 60%),linear-gradient(160deg,#2a0b1d 0%,var(--plum) 45%,#1d1638 100%)}
+header.hero{position:relative;overflow:hidden;color:#fff;min-height:640px;
+  background:radial-gradient(900px 500px at 78% 30%,rgba(144,49,99,.55) 0,transparent 60%),radial-gradient(700px 400px at 10% 90%,rgba(27,37,80,.7) 0,transparent 60%),linear-gradient(160deg,#1a0712 0%,#2a0b1d 40%,#160f2c 100%)}
 .stars{position:absolute;inset:0;background-image:
   radial-gradient(1.5px 1.5px at 10% 20%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 30% 70%,#fff9 50%,transparent 51%),
   radial-gradient(1.5px 1.5px at 55% 30%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 75% 80%,#fff8 50%,transparent 51%),
-  radial-gradient(2px 2px at 90% 15%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 45% 90%,#fff8 50%,transparent 51%),
-  radial-gradient(1px 1px at 20% 45%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 65% 55%,#fff5 50%,transparent 51%);
-  background-size:420px 300px;opacity:.9}
-.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:80px}
-.tag{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:20px}
+  radial-gradient(2px 2px at 90% 15%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 45% 90%,#fff8 50%,transparent 51%);
+  background-size:420px 300px;animation:drift 120s linear infinite;opacity:.8}
+@keyframes drift{to{background-position:420px 300px}}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1fr 1.05fr;gap:24px;align-items:center;padding-top:56px;padding-bottom:64px;min-height:640px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:20px}
+.tag .live{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
 html[lang=ar] .tag{letter-spacing:0}
-h1{font-size:54px;line-height:1.05;margin:18px 0 12px;font-weight:800}
-.subtitle{font-size:19px;opacity:.92;max-width:560px;margin:0 0 26px}
-.team{font-size:14.5px;opacity:.85;margin-bottom:30px}
-.team b{opacity:1}
+h1{font-size:60px;line-height:1.08;margin:18px 0 12px;font-weight:800;
+  background:linear-gradient(90deg,#fff 0%,#f6d9e7 40%,#9fd3e6 60%,#fff 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.subtitle{font-size:18.5px;opacity:.92;max-width:560px;margin:0 0 22px}
+.team{font-size:14.5px;opacity:.85;margin-bottom:28px}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;transition:transform .15s}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;transition:transform .15s, box-shadow .2s;border:0;cursor:pointer;font-family:inherit}
 .btn:hover{transform:translateY(-2px)}
-.btn.primary{background:#fff;color:var(--plum)}
-.btn.ghost{border:1.5px solid rgba(255,255,255,.55);color:#fff}
-.shot{border-radius:16px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);background:#fff}
-.shot img{display:block;width:100%}
+.btn.primary{background:#fff;color:var(--plum);box-shadow:0 10px 30px rgba(233,183,209,.25)}
+.btn.primary:hover{box-shadow:0 14px 40px rgba(233,183,209,.45)}
+.btn.ghost{border:1.5px solid rgba(255,255,255,.55);color:#fff;background:transparent}
+.stage{position:relative;height:560px}
+#scene{position:absolute;inset:-40px -60px -40px -20px}
+#scene canvas{display:block;width:100%;height:100%}
+.float-card{position:absolute;inset-inline-start:0;bottom:6px;width:58%;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);background:#fff;transform:perspective(900px) rotateY(10deg) rotateX(4deg);transition:transform .4s;animation:bob 6s ease-in-out infinite}
+html[lang=ar] .float-card{transform:perspective(900px) rotateY(-10deg) rotateX(4deg)}
+.float-card:hover{transform:perspective(900px) rotateY(0) rotateX(0) scale(1.03)}
+#scene:not(.ready) ~ .float-card{width:100%;bottom:auto;top:60px}
+@keyframes bob{50%{translate:0 -10px}}
+.float-card img{display:block;width:100%}
+.chip{position:absolute;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:bob 7s ease-in-out infinite}
+.chip b{font-size:16px;color:#fff}
+.chip.c1{top:8%;inset-inline-end:4%}
+.chip.c2{top:44%;inset-inline-end:-2%;animation-delay:-2s}
+.scroll-hint{position:absolute;left:50%;bottom:16px;translate:-50% 0;width:24px;height:38px;border:2px solid rgba(255,255,255,.5);border-radius:14px}
+.scroll-hint::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:wheel 1.8s infinite}
+@keyframes wheel{to{transform:translateY(12px);opacity:0}}
 
-/* sections */
-section{padding:76px 0}
+section{padding:84px 0;position:relative}
 .eyebrow{color:var(--berry);font-weight:800;font-size:13px;letter-spacing:1.2px;text-transform:uppercase}
 html[lang=ar] .eyebrow{letter-spacing:0}
-h2{font-size:34px;margin:6px 0 14px;color:var(--plum);line-height:1.2}
-.lead{color:var(--muted);max-width:760px;font-size:17px;margin:0 0 36px}
+h2{font-size:36px;margin:6px 0 14px;color:var(--plum);line-height:1.25}
+.lead{color:var(--muted);max-width:780px;font-size:17px;margin:0 0 36px}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease, transform .7s ease}
+.reveal.in{opacity:1;transform:none}
 
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-.stat .n{font-size:34px;font-weight:800;color:var(--plum);direction:ltr;unicode-bidi:isolate}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;right:-50px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(144,49,99,.12),transparent 70%)}
+.stat .n{font-size:36px;font-weight:800;color:var(--plum);direction:ltr;unicode-bidi:isolate}
 html[lang=ar] .stat .n{text-align:right}
 .stat .l{color:var(--muted);font-size:14px}
 
-/* docs */
+.tilt{transition:transform .2s ease, box-shadow .2s}
+.tilt:hover{box-shadow:0 18px 40px rgba(77,20,52,.14)}
+.glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.55),transparent 45%);opacity:0;transition:opacity .2s}
+.tilt:hover .glare{opacity:1}
+
 #documents{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.group-title{display:flex;align-items:center;gap:12px;margin:34px 0 16px;font-size:15px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px}
+html[lang=ar] .group-title{letter-spacing:0}
+.group-title::after{content:"";flex:1;height:1px;background:var(--line)}
 .docs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.doc{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbf7fa);text-decoration:none;min-height:200px;transition:box-shadow .2s, transform .2s}
-a.doc:hover{box-shadow:0 14px 30px rgba(77,20,52,.12);transform:translateY(-3px)}
-.doc .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--plum);color:#fff}
+.doc{position:relative;display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbf7fa)}
+.doc::after{content:"";position:absolute;inset:-1px;border-radius:19px;padding:1px;background:linear-gradient(135deg,var(--sky),var(--pink),var(--rose));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .25s;pointer-events:none}
+.doc:hover::after{opacity:1}
+.doc .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--plum),var(--berry));color:#fff;box-shadow:0 8px 18px rgba(77,20,52,.25)}
 .doc .ic svg{width:24px;height:24px}
 .doc h3{margin:6px 0 0;font-size:19px;color:var(--ink)}
 .doc p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
-.badge{align-self:flex-start;font-size:12px;font-weight:700;padding:5px 11px;border-radius:20px}
-.badge.soon{background:#F1E6EC;color:var(--berry)}
-.badge.ready{background:#E3F4EA;color:#1D7A46}
-.doc.pending{cursor:default}
+.doc .acts{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.doc .acts button,.doc .acts a{font:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:20px;border:1px solid #d9c9d3;background:#fff;color:var(--link);cursor:pointer;text-decoration:none}
+.doc .acts button:hover,.doc .acts a:hover{background:#eef3fd;border-color:#b9cbee}
 
-/* engine */
-.engine{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-.step .k{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
-.step h3{margin:0 0 6px;font-size:17px}
-.step p{margin:0;color:var(--muted);font-size:14.5px}
+.engine-wrap{display:grid;grid-template-columns:380px 1fr;gap:40px;align-items:center}
+.orbit{position:relative;width:340px;height:340px;margin:auto}
+.orbit .core{position:absolute;inset:110px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 6%,var(--berry) 7% 55%,var(--plum) 56%);box-shadow:0 0 40px rgba(144,49,99,.5);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;text-align:center;line-height:1.2}
+.orbit .ring{position:absolute;inset:20px;border-radius:50%;border:1.5px dashed rgba(77,20,52,.3);animation:spin 40s linear infinite}
+.orbit .node{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 6px 16px rgba(27,37,80,.35);transform:rotate(var(--a)) translate(150px) rotate(calc(-1 * var(--a)))}
+.orbit .node span{display:block;animation:counter 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes counter{to{transform:rotate(-360deg)}}
+.engine{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.step .k{width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:8px;font-size:14px}
+.step h3{margin:0 0 4px;font-size:16.5px}
+.step p{margin:0;color:var(--muted);font-size:14px}
 
-/* gallery */
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:zoom-in;position:relative}
+figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:transform .5s}
+figure:hover img{transform:scale(1.05)}
 figcaption{padding:12px 16px;font-size:14px;color:var(--muted)}
 
-/* try */
-.try{background:linear-gradient(135deg,var(--plum),#2a1440);color:#fff;border-radius:24px;padding:44px;display:flex;gap:30px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.try{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--plum),#2a1440);color:#fff;border-radius:24px;padding:44px;display:flex;gap:30px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.try::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-180px;background:radial-gradient(circle,rgba(102,177,206,.35),transparent 65%)}
 .try h2{color:#fff;margin:0 0 6px}
 .try p{margin:0;opacity:.85}
-.url{font-family:ui-monospace,Menlo,monospace;font-size:13px;opacity:.75;word-break:break-all;direction:ltr;display:inline-block;margin-top:8px}
+.url{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#9fd3e6;word-break:break-all;direction:ltr;display:inline-block;margin-top:8px}
 
 footer{padding:40px 0;color:var(--muted);font-size:14px;text-align:center}
 
+.modal{position:fixed;inset:0;z-index:60;background:rgba(18,6,14,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:24px}
+.modal.open{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;border-radius:18px;width:min(1100px,100%);height:min(88vh,900px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sheet header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sheet header b{flex:1;color:var(--plum)}
+.sheet header a{color:var(--link);font-weight:700;font-size:14px;text-decoration:none}
+.sheet header button,.lb-close{border:0;background:#f3eef1;border-radius:10px;width:36px;height:36px;font-size:20px;cursor:pointer}
+.sheet iframe{flex:1;border:0;width:100%}
+#lightbox img{max-width:min(1200px,100%);max-height:86vh;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lb-close{position:absolute;top:18px;inset-inline-end:18px;background:#fff}
+
 @media (max-width:900px){
-  .hero .wrap{grid-template-columns:1fr;padding-top:48px}
-  h1{font-size:40px}
+  .hero .wrap{grid-template-columns:1fr;padding-top:40px}
+  .stage{height:420px}
+  h1{font-size:42px}
   .stats{grid-template-columns:repeat(2,1fr)}
-  .docs,.engine,.gallery{grid-template-columns:1fr}
+  .docs,.gallery{grid-template-columns:1fr}
+  .engine-wrap{grid-template-columns:1fr}
+  .engine{grid-template-columns:1fr}
+  .orbit{transform:scale(.85)}
   .links{display:none}
   .lang{margin-inline-start:auto}
   .try{padding:28px}
+  .chip.c2{display:none}
+  #scene{inset:-20px -24px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important}
+  .reveal{opacity:1;transform:none}
 }
 </style>
 </head>
 <body>
+<div id="progress"></div>
 <nav>
   <div class="wrap">
     <a class="brand" href="#top"><span class="dot"></span>Orbital Academy</a>
@@ -132,8 +194,8 @@ footer{padding:40px 0;color:var(--muted);font-size:14px;text-align:center}
 <header class="hero" id="top">
   <div class="stars"></div>
   <div class="wrap">
-    <div>
-      <span class="tag"><span class="en">ISEF · Systems Software · SOFT-35</span><span class="ar">ISEF · برمجيات النظم · SOFT-35</span></span>
+    <div class="reveal">
+      <span class="tag"><span class="live"></span><span class="en">ISEF · Systems Software · SOFT-35</span><span class="ar">ISEF · برمجيات النظم · SOFT-35</span></span>
       <h1>Orbital Academy</h1>
       <p class="subtitle">
         <span class="en">AI-Driven Adaptive Learning Platform Utilizing Spaced Repetition and Attention Monitoring to Improve Learning and Focus in Education</span>
@@ -144,82 +206,105 @@ footer{padding:40px 0;color:var(--muted);font-size:14px;text-align:center}
         <span class="ar"><b>علي كرم عبد العال</b> و<b>محمد أيمن السيد</b> · مدرسة المتفوقين في العلوم والتكنولوجيا بأسيوط</span>
       </div>
       <div class="btns">
-        <a class="btn primary" id="appBtn" href="#" target="_blank" rel="noopener">
+        <a class="btn primary" data-app href="#" target="_blank" rel="noopener">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M9 5h10v10"/></svg>
           <span class="en">Open the live app</span><span class="ar">افتح المنصة الآن</span></a>
         <a class="btn ghost" href="#documents"><span class="en">Project documents</span><span class="ar">ملفات المشروع</span></a>
       </div>
     </div>
-    <div class="shot"><img src="assets/10-secondary-en.jpg" alt="Orbital Academy mission screen: a question, the ship status panel and the AI co-pilot"></div>
+    <div class="stage" aria-hidden="true">
+      <div id="scene"></div>
+      <div class="float-card"><img src="assets/10-secondary-en.jpg" alt=""></div>
+      <div class="chip c1"><b>48,891</b><span class="en">questions</span><span class="ar">سؤالًا</span></div>
+      <div class="chip c2"><b>6</b><span class="en">algorithms per answer</span><span class="ar">خوارزميات لكل إجابة</span></div>
+    </div>
   </div>
+  <div class="scroll-hint"></div>
 </header>
 
 <section id="about">
   <div class="wrap">
-    <div class="eyebrow"><span class="en">The project</span><span class="ar">المشروع</span></div>
-    <h2><span class="en">Personalized, attention-aware practice for every student</span><span class="ar">تدريب مخصص لكل طالب يراعي انتباهه</span></h2>
-    <p class="lead">
-      <span class="en">Orbital Academy is a bilingual (Arabic and English) adaptive learning platform for grades 4 to 12 that runs in any web browser. After every answer, one shared engine estimates the student's level, tracks mastery of each concept, schedules spaced review, filters rapid guesses and predicts disengagement, while a guarded AI tutor explains the method without giving the answer away.</span>
-      <span class="ar">Orbital Academy منصة تعلّم تكيّفي ثنائية اللغة (العربية والإنجليزية) للصفوف من الرابع إلى الثاني عشر، تعمل على أي متصفح. بعد كل إجابة يقدّر محرك واحد مستوى الطالب، ويتتبع إتقانه لكل مفهوم، ويجدول المراجعة المتباعدة، ويستبعد التخمين السريع، ويتنبأ بفقدان التركيز، بينما يشرح المساعد الذكي الطريقة دون أن يعطي الإجابة.</span>
-    </p>
+    <div class="reveal">
+      <div class="eyebrow"><span class="en">The project</span><span class="ar">المشروع</span></div>
+      <h2><span class="en">Personalized, attention-aware practice for every student</span><span class="ar">تدريب مخصص لكل طالب يراعي انتباهه</span></h2>
+      <p class="lead">
+        <span class="en">Orbital Academy is a bilingual (Arabic and English) adaptive learning platform for grades 4 to 12 that runs in any web browser. After every answer, one shared engine estimates the student's level, tracks mastery of each concept, schedules spaced review, filters rapid guesses and predicts disengagement, while a guarded AI tutor explains the method without giving the answer away.</span>
+        <span class="ar">Orbital Academy منصة تعلّم تكيّفي ثنائية اللغة (العربية والإنجليزية) للصفوف من الرابع إلى الثاني عشر، تعمل على أي متصفح. بعد كل إجابة يقدّر محرك واحد مستوى الطالب، ويتتبع إتقانه لكل مفهوم، ويجدول المراجعة المتباعدة، ويستبعد التخمين السريع، ويتنبأ بفقدان التركيز، بينما يشرح المساعد الذكي الطريقة دون أن يعطي الإجابة.</span>
+      </p>
+    </div>
     <div class="stats">
-      <div class="stat"><div class="n">48,891</div><div class="l"><span class="en">questions in 4 subjects, 3 formats</span><span class="ar">سؤالًا في 4 مواد و3 أنواع</span></div></div>
-      <div class="stat"><div class="n">143</div><div class="l"><span class="en">concepts tracked with knowledge tracing</span><span class="ar">مفهومًا يُتتبع إتقانها</span></div></div>
-      <div class="stat"><div class="n">+9%</div><div class="l"><span class="en">learning gain over random practice (simulated, p &lt; 0.001)</span><span class="ar">زيادة في مكسب التعلّم مقارنة بالتدريب العشوائي (محاكاة، p &lt; 0.001)</span></div></div>
-      <div class="stat"><div class="n">10.9→7.6%</div><div class="l"><span class="en">rapid guessing after the focus protocol</span><span class="ar">انخفاض التخمين السريع ببروتوكول التركيز</span></div></div>
+      <div class="stat tilt reveal"><div class="n" data-count="48891">48,891</div><div class="l"><span class="en">questions in 4 subjects, 3 formats</span><span class="ar">سؤالًا في 4 مواد و3 أنواع</span></div><span class="glare"></span></div>
+      <div class="stat tilt reveal"><div class="n" data-count="143">143</div><div class="l"><span class="en">concepts tracked with knowledge tracing</span><span class="ar">مفهومًا يُتتبع إتقانها</span></div><span class="glare"></span></div>
+      <div class="stat tilt reveal"><div class="n">+9%</div><div class="l"><span class="en">learning gain over random practice (simulated, p &lt; 0.001)</span><span class="ar">زيادة في مكسب التعلّم مقارنة بالتدريب العشوائي (محاكاة، p &lt; 0.001)</span></div><span class="glare"></span></div>
+      <div class="stat tilt reveal"><div class="n">10.9→7.6%</div><div class="l"><span class="en">rapid guessing after the focus protocol</span><span class="ar">انخفاض التخمين السريع ببروتوكول التركيز</span></div><span class="glare"></span></div>
     </div>
   </div>
 </section>
 
 <section id="documents">
   <div class="wrap">
-    <div class="eyebrow"><span class="en">Documents</span><span class="ar">الملفات</span></div>
-    <h2><span class="en">Everything about the project in one place</span><span class="ar">كل ملفات المشروع في مكان واحد</span></h2>
-    <p class="lead"><span class="en">The full documents will be published here after the official submission.</span><span class="ar">سيتم نشر الملفات كاملة هنا بعد التسليم الرسمي.</span></p>
-    <div class="docs" id="docs"></div>
+    <div class="reveal">
+      <div class="eyebrow"><span class="en">Documents</span><span class="ar">الملفات</span></div>
+      <h2><span class="en">Everything about the project in one place</span><span class="ar">كل ملفات المشروع في مكان واحد</span></h2>
+      <p class="lead"><span class="en">Open any file right here, in English or Arabic, or open it in Google Drive.</span><span class="ar">افتح أي ملف هنا مباشرة بالعربية أو الإنجليزية، أو افتحه على Google Drive.</span></p>
+    </div>
+    <div id="docGroups"></div>
   </div>
 </section>
 
 <section id="engine">
   <div class="wrap">
-    <div class="eyebrow"><span class="en">How it works</span><span class="ar">آلية العمل</span></div>
-    <h2><span class="en">Six algorithms run after every answer</span><span class="ar">ست خوارزميات تعمل بعد كل إجابة</span></h2>
-    <p class="lead"><span class="en">The same engine runs in the browser, on the server and in the research simulator.</span><span class="ar">المحرك نفسه يعمل في المتصفح وعلى الخادم وفي محاكي البحث.</span></p>
-    <div class="engine">
-      <div class="step"><div class="k">1</div><h3><span class="en">Elo rating</span><span class="ar">تقييم Elo</span></h3><p><span class="en">Updates the student's ability and the question's difficulty, then picks a question with about a 72% chance of success.</span><span class="ar">يحدّث مستوى الطالب وصعوبة السؤال، ويختار سؤالًا احتمال نجاحه نحو 72%.</span></p></div>
-      <div class="step"><div class="k">2</div><h3><span class="en">Knowledge tracing</span><span class="ar">تتبع المعرفة (BKT)</span></h3><p><span class="en">Bayesian Knowledge Tracing estimates whether each of 143 concepts is mastered.</span><span class="ar">يقدّر هل أتقن الطالب كل مفهوم من 143 مفهومًا.</span></p></div>
-      <div class="step"><div class="k">3</div><h3><span class="en">Spaced review</span><span class="ar">المراجعة المتباعدة</span></h3><p><span class="en">A missed question returns after 10 minutes, then 1, 3, 7 and 16 days.</span><span class="ar">السؤال الخاطئ يعود بعد 10 دقائق ثم بعد 1 و3 و7 و16 يومًا.</span></p></div>
-      <div class="step"><div class="k">4</div><h3><span class="en">Rapid-guess filter</span><span class="ar">رصد التخمين السريع</span></h3><p><span class="en">Answers faster than 25% of the reading time earn no points and do not change the student's level.</span><span class="ar">الإجابة الأسرع من 25% من زمن القراءة لا تحصل على نقاط ولا تغيّر مستوى الطالب.</span></p></div>
-      <div class="step"><div class="k">5</div><h3><span class="en">Two ML models</span><span class="ar">نموذجا تعلّم آلي</span></h3><p><span class="en">Logistic-regression models in the browser predict correctness and disengagement, and trigger a guided break.</span><span class="ar">نماذج انحدار لوجستي داخل المتصفح تتنبأ بصحة الإجابة وبفقدان التركيز وتفعّل استراحة موجّهة.</span></p></div>
-      <div class="step"><div class="k">6</div><h3><span class="en">Guarded AI tutor</span><span class="ar">مساعد ذكي مقيّد</span></h3><p><span class="en">Never gives the answer before the student responds; explains the rule and solution after a mistake.</span><span class="ar">لا يعطي الإجابة قبل أن يجيب الطالب، ويشرح القاعدة والحل بعد الخطأ.</span></p></div>
+    <div class="reveal">
+      <div class="eyebrow"><span class="en">How it works</span><span class="ar">آلية العمل</span></div>
+      <h2><span class="en">Six algorithms run after every answer</span><span class="ar">ست خوارزميات تعمل بعد كل إجابة</span></h2>
+      <p class="lead"><span class="en">The same engine runs in the browser, on the server and in the research simulator.</span><span class="ar">المحرك نفسه يعمل في المتصفح وعلى الخادم وفي محاكي البحث.</span></p>
+    </div>
+    <div class="engine-wrap">
+      <div class="orbit reveal" aria-hidden="true">
+        <div class="ring">
+          <div class="node" style="--a:0deg"><span>1</span></div><div class="node" style="--a:60deg"><span>2</span></div><div class="node" style="--a:120deg"><span>3</span></div>
+          <div class="node" style="--a:180deg"><span>4</span></div><div class="node" style="--a:240deg"><span>5</span></div><div class="node" style="--a:300deg"><span>6</span></div>
+        </div>
+        <div class="core"><span class="en">every<br>answer</span><span class="ar">كل<br>إجابة</span></div>
+      </div>
+      <div class="engine">
+        <div class="step tilt reveal"><div class="k">1</div><h3><span class="en">Elo rating</span><span class="ar">تقييم Elo</span></h3><p><span class="en">Updates the student's ability and the question's difficulty, then picks a question with about a 72% chance of success.</span><span class="ar">يحدّث مستوى الطالب وصعوبة السؤال، ويختار سؤالًا احتمال نجاحه نحو 72%.</span></p><span class="glare"></span></div>
+        <div class="step tilt reveal"><div class="k">2</div><h3><span class="en">Knowledge tracing</span><span class="ar">تتبع المعرفة (BKT)</span></h3><p><span class="en">Bayesian Knowledge Tracing estimates whether each of 143 concepts is mastered.</span><span class="ar">يقدّر هل أتقن الطالب كل مفهوم من 143 مفهومًا.</span></p><span class="glare"></span></div>
+        <div class="step tilt reveal"><div class="k">3</div><h3><span class="en">Spaced review</span><span class="ar">المراجعة المتباعدة</span></h3><p><span class="en">A missed question returns after 10 minutes, then 1, 3, 7 and 16 days.</span><span class="ar">السؤال الخاطئ يعود بعد 10 دقائق ثم بعد 1 و3 و7 و16 يومًا.</span></p><span class="glare"></span></div>
+        <div class="step tilt reveal"><div class="k">4</div><h3><span class="en">Rapid-guess filter</span><span class="ar">رصد التخمين السريع</span></h3><p><span class="en">Answers faster than 25% of the reading time earn no points and do not change the student's level.</span><span class="ar">الإجابة الأسرع من 25% من زمن القراءة لا تحصل على نقاط ولا تغيّر مستوى الطالب.</span></p><span class="glare"></span></div>
+        <div class="step tilt reveal"><div class="k">5</div><h3><span class="en">Two ML models</span><span class="ar">نموذجا تعلّم آلي</span></h3><p><span class="en">Logistic-regression models in the browser predict correctness and disengagement, and trigger a guided break.</span><span class="ar">نماذج انحدار لوجستي داخل المتصفح تتنبأ بصحة الإجابة وبفقدان التركيز وتفعّل استراحة موجّهة.</span></p><span class="glare"></span></div>
+        <div class="step tilt reveal"><div class="k">6</div><h3><span class="en">Guarded AI tutor</span><span class="ar">مساعد ذكي مقيّد</span></h3><p><span class="en">Never gives the answer before the student responds; explains the rule and solution after a mistake.</span><span class="ar">لا يعطي الإجابة قبل أن يجيب الطالب، ويشرح القاعدة والحل بعد الخطأ.</span></p><span class="glare"></span></div>
+      </div>
     </div>
   </div>
 </section>
 
 <section id="gallery" style="padding-top:20px">
   <div class="wrap">
-    <div class="eyebrow"><span class="en">Screens</span><span class="ar">صور المنصة</span></div>
-    <h2><span class="en">Inside the platform</span><span class="ar">من داخل المنصة</span></h2>
+    <div class="reveal">
+      <div class="eyebrow"><span class="en">Screens</span><span class="ar">صور المنصة</span></div>
+      <h2><span class="en">Inside the platform</span><span class="ar">من داخل المنصة</span></h2>
+    </div>
     <div class="gallery">
-      <figure><img src="assets/1-home-primary.jpg" alt="Home screen for primary stage" loading="lazy"><figcaption><span class="en">Student home, primary stage</span><span class="ar">الصفحة الرئيسية للمرحلة الابتدائية</span></figcaption></figure>
-      <figure><img src="assets/2-matching.jpg" alt="Matching question" loading="lazy"><figcaption><span class="en">Matching questions</span><span class="ar">أسئلة التوصيل</span></figcaption></figure>
-      <figure><img src="assets/3-checkpoint.jpg" alt="Journey checkpoint" loading="lazy"><figcaption><span class="en">Journey checkpoints with NASA facts</span><span class="ar">محطات الرحلة بمعلومات من ناسا</span></figcaption></figure>
-      <figure><img src="assets/7-exam-mission.jpg" alt="Timed class exam" loading="lazy"><figcaption><span class="en">Timed class exam, "Space Trip Day"</span><span class="ar">امتحان الفصل الموقوت «يوم الرحلة الفضائية»</span></figcaption></figure>
-      <figure><img src="assets/9-teacher-results.jpg" alt="Teacher results" loading="lazy"><figcaption><span class="en">Teacher dashboard and results</span><span class="ar">لوحة المعلم والنتائج</span></figcaption></figure>
-      <figure><img src="assets/10-secondary-en.jpg" alt="Secondary stage mission in English" loading="lazy"><figcaption><span class="en">Secondary stage mission, English</span><span class="ar">مهمة المرحلة الثانوية بالإنجليزية</span></figcaption></figure>
+      <figure class="reveal"><img src="assets/1-home-primary.jpg" alt="Home screen for primary stage" loading="lazy"><figcaption><span class="en">Student home, primary stage</span><span class="ar">الصفحة الرئيسية للمرحلة الابتدائية</span></figcaption></figure>
+      <figure class="reveal"><img src="assets/2-matching.jpg" alt="Matching question" loading="lazy"><figcaption><span class="en">Matching questions</span><span class="ar">أسئلة التوصيل</span></figcaption></figure>
+      <figure class="reveal"><img src="assets/3-checkpoint.jpg" alt="Journey checkpoint" loading="lazy"><figcaption><span class="en">Journey checkpoints with NASA facts</span><span class="ar">محطات الرحلة بمعلومات من ناسا</span></figcaption></figure>
+      <figure class="reveal"><img src="assets/7-exam-mission.jpg" alt="Timed class exam" loading="lazy"><figcaption><span class="en">Timed class exam, "Space Trip Day"</span><span class="ar">امتحان الفصل الموقوت «يوم الرحلة الفضائية»</span></figcaption></figure>
+      <figure class="reveal"><img src="assets/9-teacher-results.jpg" alt="Teacher results" loading="lazy"><figcaption><span class="en">Teacher dashboard and results</span><span class="ar">لوحة المعلم والنتائج</span></figcaption></figure>
+      <figure class="reveal"><img src="assets/10-secondary-en.jpg" alt="Secondary stage mission in English" loading="lazy"><figcaption><span class="en">Secondary stage mission, English</span><span class="ar">مهمة المرحلة الثانوية بالإنجليزية</span></figcaption></figure>
     </div>
   </div>
 </section>
 
 <section style="padding-top:20px">
   <div class="wrap">
-    <div class="try">
-      <div>
+    <div class="try reveal">
+      <div style="position:relative">
         <h2><span class="en">Try Orbital Academy now</span><span class="ar">جرّب Orbital Academy الآن</span></h2>
         <p><span class="en">Free, in your browser, on any phone or computer.</span><span class="ar">مجانًا، من المتصفح، على أي هاتف أو كمبيوتر.</span></p>
         <span class="url" id="appUrl"></span>
       </div>
-      <a class="btn primary" id="appBtn2" href="#" target="_blank" rel="noopener"><span class="en">Open the live app</span><span class="ar">افتح المنصة الآن</span></a>
+      <a class="btn primary" data-app href="#" target="_blank" rel="noopener" style="position:relative"><span class="en">Open the live app</span><span class="ar">افتح المنصة الآن</span></a>
     </div>
   </div>
 </section>
@@ -231,16 +316,31 @@ footer{padding:40px 0;color:var(--muted);font-size:14px;text-align:center}
   </div>
 </footer>
 
+<div class="modal" id="viewer" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <header><b id="vTitle"></b><a id="vOpen" href="#" target="_blank" rel="noopener"><span class="en">Open in Google Drive ↗</span><span class="ar">افتح على Google Drive ↗</span></a><button type="button" data-close aria-label="Close">×</button></header>
+    <iframe id="vFrame" title="Document viewer" allow="autoplay"></iframe>
+  </div>
+</div>
+<div class="modal" id="lightbox" role="dialog" aria-modal="true"><button class="lb-close" type="button" data-close aria-label="Close">×</button><img alt=""></div>
+
 <script>
-// ---- Edit here after submission: put each file's link in `url` (null = "coming after submission") ----
+// ---- Edit here: Google Drive file ids (files must be shared "anyone with the link") ----
 const APP_URL = "https://orbital-academy-production-88d3c9e3.up.railway.app/";
-const DOCS = [
-  {icon:"doc",   url:null, en:["Abstract","Project summary: problem, design, testing and results."],          ar:["الملخص","ملخص المشروع: المشكلة والتصميم والاختبار والنتائج."]},
-  {icon:"book",  url:null, en:["Portfolio","The full research portfolio, written like a research paper."],      ar:["البورتفوليو","ملف البحث الكامل مكتوبًا كورقة بحثية."]},
-  {icon:"poster",url:null, en:["Poster","The ISEF poster with all figures, tables and references."],            ar:["البوستر","بوستر ISEF بكل الأشكال والجداول والمراجع."]},
-  {icon:"paper", url:null, en:["Research paper","IEEE-style paper with the full experiments and statistics."], ar:["الورقة البحثية","ورقة بحثية بصيغة IEEE بكل التجارب والإحصاء."]},
-  {icon:"slides",url:null, en:["Presentation","The slides we present to the judges."],                          ar:["العرض التقديمي","الشرائح التي نعرضها أمام لجنة التحكيم."]},
-  {icon:"code",  url:"https://github.com/ali1425015-eng/Orbital-Academy-", en:["Source code","The full open-source code of the platform on GitHub."], ar:["الكود المصدري","الكود الكامل للمنصة على GitHub."]}
+const GROUPS = [
+  { en: "Core documents", ar: "الملفات الأساسية", docs: [
+    { icon: "doc",    en: ["Abstract", "Project summary: problem, design, testing and results."], ar: ["الملخص", "ملخص المشروع: المشكلة والتصميم والاختبار والنتائج."], files: { en: "1tdDAjRUKC54vOydX3bw-9kScQ3PDCQo-", ar: "1hiO0jSY_FQHGLeCWhr1Nr3HyE2y2HERJ" } },
+    { icon: "book",   en: ["Portfolio", "The full research portfolio, written like a research paper."], ar: ["البورتفوليو", "ملف البحث الكامل مكتوبًا كورقة بحثية."], files: { en: "1nEkpfptk2qhR64SdV4qzTcW4ds2-iQK8", ar: "1tiDBFYl_LdsDXEdENr01OX-YBkGnzZIc" } },
+    { icon: "poster", en: ["Poster", "The ISEF poster with all figures, tables and references."], ar: ["البوستر", "بوستر ISEF بكل الأشكال والجداول والمراجع."], files: { en: "1HsaeNafP1FlXRKU-GahHw0UVoThH83Xp" } },
+    { icon: "paper",  en: ["Research paper", "Paper with the full experiments and statistics."], ar: ["الورقة البحثية", "ورقة بحثية بكل التجارب والإحصاء."], files: { en: "1cHFhdEG0E4mBi3dkTi_x5qxoW37b0wDz" } },
+    { icon: "slides", en: ["Presentation", "The slides we present to the judges."], ar: ["العرض التقديمي", "الشرائح التي نعرضها أمام لجنة التحكيم."], files: { en: "1Pl8SI9qegb3lVmOuCwvIa4KiQsEuL2N6", ar: "1ANE1bvjdRu36XcsO-jJe5sOTHvVzVHX0" } },
+    { icon: "quad",   en: ["Quad chart", "The project on one page: problem, solution, results, next steps."], ar: ["الكواد شارت", "المشروع في صفحة واحدة: المشكلة والحل والنتائج والخطوات القادمة."], files: { en: "1rjnzdOOLWcVnIjBpNzIvpcScurk8vWPL", ar: "1vWD2tmhms-RrQnFvBIhOMuNTOrnQ30UZ" } },
+  ]},
+  { en: "Submission files", ar: "ملفات التقديم", docs: [
+    { icon: "canvas", en: ["Business model canvas", "Who the platform serves, its value, costs and how it can grow."], ar: ["نموذج العمل التجاري", "لمن تخدم المنصة وقيمتها وتكلفتها وكيف تنمو."], files: { en: "1-ETZiZlrc5-E7NICxxgJTjXUTsaKAQj2", ar: "1CWecFm3tWgheRMXQo9aP_z75ikgW9Ii4" } },
+    { icon: "plan",   en: ["Research plan", "Rationale, research question, procedures and data analysis plan."], ar: ["خطة البحث", "المبررات وسؤال البحث والإجراءات وخطة تحليل البيانات."], files: { en: "1fGLaqeikIbmhP5T4IdcXSP4fUl9kMoP0" } },
+    { icon: "code",   en: ["Source code", "The full open-source code of the platform on GitHub."], ar: ["الكود المصدري", "الكود الكامل للمنصة على GitHub."], link: "https://github.com/ali1425015-eng/Orbital-Academy-" },
+  ]},
 ];
 const ICONS = {
   doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
@@ -248,21 +348,49 @@ const ICONS = {
   poster:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h3M13 12h3M8 16h8"/>',
   paper:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 9h3M9 13h7M9 17h7"/>',
   slides:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>',
+  quad:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>',
+  canvas:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v10M3 14h18"/>',
+  plan:'<path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 11h6M9 15h4"/>',
   code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>'
 };
-document.getElementById("docs").innerHTML = DOCS.map(d => {
-  const tag = d.url ? "a" : "div";
-  const attrs = d.url ? `href="${d.url}" target="_blank" rel="noopener"` : "";
-  const badge = d.url
-    ? `<span class="badge ready"><span class="en">Open</span><span class="ar">افتح</span></span>`
-    : `<span class="badge soon"><span class="en">After submission</span><span class="ar">بعد التسليم</span></span>`;
-  return `<${tag} class="doc ${d.url ? "" : "pending"}" ${attrs}>
-    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[d.icon]}</svg></div>
-    <h3><span class="en">${d.en[0]}</span><span class="ar">${d.ar[0]}</span></h3>
-    <p><span class="en">${d.en[1]}</span><span class="ar">${d.ar[1]}</span></p>${badge}</${tag}>`;
-}).join("");
-for (const id of ["appBtn","appBtn2"]) document.getElementById(id).href = APP_URL;
-document.getElementById("appUrl").textContent = APP_URL.replace(/^https:\/\//,"").replace(/\/$/,"");
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+document.getElementById("docGroups").innerHTML = GROUPS.map(g => `
+  <div class="group-title reveal"><span class="en">${g.en}</span><span class="ar">${g.ar}</span></div>
+  <div class="docs">${g.docs.map(d => {
+    let acts = "";
+    if (d.link) acts = `<a href="${d.link}" target="_blank" rel="noopener"><span class="en">Open on GitHub ↗</span><span class="ar">افتح على GitHub ↗</span></a>`;
+    else {
+      if (d.files.en) acts += `<button type="button" data-id="${d.files.en}" data-t="${esc(d.en[0])}">${d.files.ar ? "English" : '<span class="en">Open</span><span class="ar">افتح</span>'}</button>`;
+      if (d.files.ar) acts += `<button type="button" data-id="${d.files.ar}" data-t="${esc(d.ar[0])}">عربي</button>`;
+    }
+    return `<div class="doc tilt reveal">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[d.icon]}</svg></div>
+      <h3><span class="en">${d.en[0]}</span><span class="ar">${d.ar[0]}</span></h3>
+      <p><span class="en">${d.en[1]}</span><span class="ar">${d.ar[1]}</span></p>
+      <div class="acts">${acts}</div><span class="glare"></span></div>`;
+  }).join("")}</div>`).join("");
+
+document.querySelectorAll("[data-app]").forEach(a => a.href = APP_URL);
+document.getElementById("appUrl").textContent = APP_URL.replace(/^https:\/\//, "").replace(/\/$/, "");
+
+// document viewer (Google Drive preview)
+const viewer = document.getElementById("viewer"), frame = document.getElementById("vFrame");
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-id]");
+  if (b) {
+    const id = b.dataset.id;
+    document.getElementById("vTitle").textContent = b.dataset.t + (b.textContent.trim() === "عربي" ? " (عربي)" : "");
+    document.getElementById("vOpen").href = `https://drive.google.com/file/d/${id}/view`;
+    frame.src = `https://drive.google.com/file/d/${id}/preview`;
+    viewer.classList.add("open"); document.body.style.overflow = "hidden";
+    return;
+  }
+  if (e.target.closest("[data-close]") || e.target.classList.contains("modal")) { closeModals(); return; }
+  const f = e.target.closest("figure");
+  if (f) { const lb = document.getElementById("lightbox"); lb.querySelector("img").src = f.querySelector("img").src; lb.classList.add("open"); document.body.style.overflow = "hidden"; }
+});
+function closeModals() { document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); frame.src = "about:blank"; document.body.style.overflow = ""; }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModals(); });
 
 // language: ?lang=ar or saved choice
 const root = document.documentElement;
@@ -271,6 +399,32 @@ const q = new URLSearchParams(location.search).get("lang");
 let saved = null; try{ saved = localStorage.getItem("oa-lang") }catch(e){}
 setLang(q === "ar" || q === "en" ? q : (saved || "en"));
 document.getElementById("langBtn").onclick = () => setLang(root.lang === "ar" ? "en" : "ar");
+
+// effects: reveal on scroll, count-up, tilt, progress bar
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const io = new IntersectionObserver((es) => es.forEach(en => {
+  if (!en.isIntersecting) return;
+  en.target.classList.add("in"); io.unobserve(en.target);
+  const n = en.target.querySelector("[data-count]");
+  if (n && !reduce) {
+    const to = +n.dataset.count, t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 1400); n.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+}), { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el); });
+if (!reduce && matchMedia("(hover: hover)").matches) {
+  document.addEventListener("pointermove", (e) => {
+    const c = e.target.closest(".tilt"); if (!c) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.transform = `perspective(800px) rotateX(${(0.5 - y) * 7}deg) rotateY(${(x - 0.5) * 9}deg) translateY(-3px)`;
+    c.style.setProperty("--gx", x * 100 + "%"); c.style.setProperty("--gy", y * 100 + "%");
+  });
+  document.addEventListener("pointerout", (e) => { const c = e.target.closest(".tilt"); if (c && !c.contains(e.relatedTarget)) c.style.transform = ""; });
+}
+const bar = document.getElementById("progress");
+addEventListener("scroll", () => { const h = document.documentElement; bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%"; }, { passive: true });
 </script>
+<script type="module" src="assets/scene.js"></script>
 </body>
 </html>
